@@ -1,0 +1,107 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Exchange Rate Management{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2 z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 rounded-full text-indigo-300 text-xs font-bold uppercase tracking-wider">
+                💱 Exchange Rate Management
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black">USD to SLSH Exchange Rate</h1>
+            <p class="text-sm text-slate-300 max-w-xl">
+                Manage the currency exchange rate for converting USD prices to SLSH. This rate will be applied to new receipts and displayed to customers.
+            </p>
+        </div>
+        <div class="shrink-0 text-center z-10">
+            <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-3xl mx-auto border border-white/20 shadow-inner">
+                💰
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Exchange Rate Display -->
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 dark:border-slate-700 space-y-6">
+        <h2 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">📊</span>
+            <span>Current Exchange Rate</span>
+        </h2>
+
+        <div class="p-6 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-slate-900/60 dark:to-slate-800/60 rounded-2xl border border-indigo-100 dark:border-slate-700">
+            <div class="text-center space-y-4">
+                <div class="text-xs font-bold uppercase text-indigo-700 dark:text-indigo-400 tracking-wider">
+                    Current Rate Applied to New Receipts
+                </div>
+                <div class="flex items-center justify-center gap-4">
+                    <div class="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white">
+                        1 USD
+                    </div>
+                    <div class="text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400 font-bold">
+                        =
+                    </div>
+                    <div class="text-4xl sm:text-5xl font-black text-indigo-600 dark:text-indigo-400">
+                        {{ current_rate }} SLSH
+                    </div>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">
+                    Last updated: {% if config and config.updated_at %}{{ config.updated_at|date:"F j, Y, g:i A" }}{% else %}Not set{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Exchange Rate Form -->
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 dark:border-slate-700 space-y-6">
+        <h2 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">✏️</span>
+            <span>Update Exchange Rate</span>
+        </h2>
+
+        <form method="post" action="{% url 'exchange_rate_management' %}" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
+                    New Exchange Rate (1 USD = X SLSH) *
+                </label>
+                <input type="number" name="usd_to_slsh_rate" step="0.01" min="0.01" placeholder="{{ current_rate }}" required
+                    class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+                <p class="text-xs text-slate-500 mt-1">Enter the number of SLSH equivalent to 1 USD. This rate will be applied to all new receipts going forward.</p>
+            </div>
+
+            <div class="p-4 bg-amber-50 dark:bg-amber-900/30 rounded-2xl border border-amber-200 dark:border-amber-800">
+                <div class="flex items-start gap-3">
+                    <div class="text-2xl">⚠️</div>
+                    <div class="text-xs text-amber-800 dark:text-amber-300">
+                        <strong class="font-bold">Important Note:</strong> Changing the exchange rate will only affect <strong>new receipts</strong>. Saved receipts will retain the exchange rate that was active at the time they were created. This ensures historical data remains accurate.
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button type="submit"
+                    class="px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-black text-sm rounded-2xl shadow-lg transition-all transform active:scale-95 flex items-center gap-2">
+                    <span>💾 Update Exchange Rate</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Information Card -->
+    <div class="bg-slate-50 dark:bg-slate-900/60 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+        <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="text-xl">ℹ️</span>
+            <span>How Exchange Rates Work</span>
+        </h3>
+        <div class="text-xs text-slate-600 dark:text-slate-400 space-y-2">
+            <p><strong>For New Receipts:</strong> When creating a receipt, the current exchange rate is automatically saved with the receipt.</p>
+            <p><strong>For Saved Receipts:</strong> Each receipt stores the exchange rate that was active when it was created. This means if you change the rate later, existing receipts will still show the correct conversion based on the rate at the time of purchase.</p>
+            <p><strong>Customer Display:</strong> Receipts show both the USD amount and the converted SLSH amount based on the stored exchange rate for that specific receipt.</p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

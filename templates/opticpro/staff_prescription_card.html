@@ -1,0 +1,299 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Prescription — {{ patient.fullname }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-4 px-4 sm:px-6 lg:px-8 space-y-4">
+
+    <!-- Action Bar (screen only) -->
+    <div class="print:hidden flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-3">
+        <a href="javascript:history.back()"
+            class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold rounded-xl text-xs hover:bg-gray-200 transition-colors">
+            ← Back
+        </a>
+        <div class="flex items-center gap-3">
+            <span class="text-xs text-gray-500 font-semibold">A5 Landscape — 210 × 148 mm</span>
+            <button onclick="window.print()"
+                class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl text-xs shadow-lg transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                    </path>
+                </svg>
+                Print Prescription
+            </button>
+        </div>
+    </div>
+
+    <!-- A5 preview wrapper -->
+    <div
+        class="a5-rx-preview bg-gray-200 dark:bg-gray-900 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-gray-700 flex justify-center overflow-auto print:p-0 print:bg-white print:border-0">
+        <div id="printable-card" class="rx-card bg-white text-slate-800 font-sans">
+
+            <!-- Letterhead -->
+            <div class="rx-header flex items-center justify-between gap-4 pb-2 mb-2 border-b-2 border-slate-800">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    {% if config and config.brand_logo %}
+                    <img src="{{ config.brand_logo.url }}" alt="Logo" class="rx-logo h-12 w-auto object-contain">
+                    {% else %}
+                    <div
+                        class="w-14 h-14 rounded bg-slate-800 text-white flex items-center justify-center font-bold text-xl">
+                        DB</div>
+                    {% endif %}
+                </div>
+                <div class="flex-1 text-center px-1">
+                    <h1 class="rx-title text-[24px] font-extrabold text-slate-900 uppercase tracking-wide leading-tight">
+                        {{ config.brand_name|default:"Dr. Bile Optical" }}
+                    </h1>
+                    <p class="text-[12px] font-semibold text-slate-600 uppercase tracking-widest">Optical Prescription</p>
+                    <p class="text-[12px] text-slate-500">{{ patient.branch.name|default:"Main Branch" }} — {{ patient.branch.location|default:"Hargeisa, Somaliland" }}</p>
+                </div>
+                <div class="text-right shrink-0 min-w-[90px]">
+                    <p class="text-[11px] font-semibold uppercase text-slate-500">Queue</p>
+                    <p class="text-[22px] font-extrabold text-slate-900 leading-tight">#{{ patient.queue_number }}</p>
+                    <p class="text-[12px] text-slate-600">{{ patient.date|date:"d M Y" }}</p>
+                </div>
+            </div>
+
+            <!-- Patient -->
+            <div
+                class="rx-patient grid grid-cols-6 gap-3 bg-slate-50 border border-slate-300 rounded px-3 py-1.5 mb-2">
+                <div class="col-span-3">
+                    <span class="block text-[11px] uppercase text-slate-500 font-semibold">Patient</span>
+                    <span class="font-extrabold text-slate-900 text-[17px]">{{ patient.fullname }}</span>
+                </div>
+                <div>
+                    <span class="block text-[11px] uppercase text-slate-500 font-semibold">Age</span>
+                    <span class="font-bold text-slate-900 text-[16px]">{{ patient.age|default:"—" }}</span>
+                </div>
+                <div class="col-span-2">
+                    <span class="block text-[11px] uppercase text-slate-500 font-semibold">Phone</span>
+                    <span class="font-bold text-slate-900 text-[16px]">{{ patient.phone|default:"—" }}</span>
+                </div>
+            </div>
+
+            <!-- Refraction table -->
+            <div class="rx-table mb-2">
+                <table class="w-full text-center border-2 border-slate-800 border-collapse font-bold">
+                    <thead>
+                        <tr class="bg-slate-800 text-white text-[14px]">
+                            <th class="py-1 px-2 border border-slate-600 w-28 text-left">Vision</th>
+                            <th colspan="3" class="py-1 px-1 border border-slate-600 uppercase tracking-wide">Right (OD)
+                            </th>
+                            <th colspan="3" class="py-1 px-1 border border-slate-600 uppercase tracking-wide">Left (OS)
+                            </th>
+                        </tr>
+                        <tr class="bg-slate-100 text-slate-700 text-[13px]">
+                            <th class="py-0.5 border border-slate-300"></th>
+                            <th class="py-0.5 border border-slate-300">SPH</th>
+                            <th class="py-0.5 border border-slate-300">CYL</th>
+                            <th class="py-0.5 border border-slate-300">AXIS</th>
+                            <th class="py-0.5 border border-slate-300">SPH</th>
+                            <th class="py-0.5 border border-slate-300">CYL</th>
+                            <th class="py-0.5 border border-slate-300">AXIS</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-900 text-[18px]">
+                        <tr>
+                            <td class="py-1.5 px-2 border border-slate-300 bg-slate-50 text-left text-[14px]">
+                                Distance</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.od_dv_sph|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.od_dv_cyl|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.od_dv_axis|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.os_dv_sph|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.os_dv_cyl|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.os_dv_axis|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1.5 px-2 border border-slate-300 bg-slate-50 text-left text-[14px]">
+                                Near</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.od_nv_sph|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.od_nv_cyl|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.od_nv_axis|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.os_nv_sph|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.os_nv_cyl|default:"—" }}</td>
+                            <td class="py-1.5 border border-slate-300">{{ prescription.os_nv_axis|default:"—" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- IPD / ADD -->
+            <div class="flex gap-8 mb-2 text-[15px] font-semibold text-slate-700">
+                <span>IPD: <span class="text-slate-900 font-extrabold">{{ prescription.ipd_distance|default:"—" }}</span></span>
+                {% if prescription.ipd_near %}<span>IPD Near: <span class="text-slate-900 font-extrabold">{{ prescription.ipd_near }}</span></span>{% endif %}
+                {% if prescription.add_power %}<span>ADD: <span class="text-slate-900 font-extrabold">{{ prescription.add_power }}</span></span>{% endif %}
+            </div>
+
+            <!-- Lenses advised -->
+            <div class="rx-lenses mb-2">
+                <p class="text-[12px] font-bold uppercase tracking-wider text-slate-600 mb-1">Lenses Advised</p>
+                <div class="grid grid-cols-6 gap-1 text-[12px]">
+                    {% if prescription.lens_distance %}<span class="rx-check rx-checked">✓ Distance</span>{% else %}<span class="rx-check">□ Distance</span>{% endif %}
+                    {% if prescription.lens_near %}<span class="rx-check rx-checked">✓ Near</span>{% else %}<span class="rx-check">□ Near</span>{% endif %}
+                    {% if prescription.lens_single %}<span class="rx-check rx-checked">✓ Single Vision</span>{% else %}<span class="rx-check">□ Single Vision</span>{% endif %}
+                    {% if prescription.lens_progressive %}<span class="rx-check rx-checked">✓ Progressive</span>{% else %}<span class="rx-check">□ Progressive</span>{% endif %}
+                    {% if prescription.lens_half_eye %}<span class="rx-check rx-checked">✓ Half Eye</span>{% else %}<span class="rx-check">□ Half Eye</span>{% endif %}
+                    {% if prescription.lens_bifocal %}<span class="rx-check rx-checked">✓ Bi-Focal</span>{% else %}<span class="rx-check">□ Bi-Focal</span>{% endif %}
+                    {% if prescription.lens_anti_reflection %}<span class="rx-check rx-checked">✓ Anti-Reflection</span>{% else %}<span class="rx-check">□ Anti-Reflection</span>{% endif %}
+                    {% if prescription.lens_white %}<span class="rx-check rx-checked">✓ White Lens</span>{% else %}<span class="rx-check">□ White Lens</span>{% endif %}
+                    {% if prescription.lens_high_index %}<span class="rx-check rx-checked">✓ High Index</span>{% else %}<span class="rx-check">□ High Index</span>{% endif %}
+                    {% if prescription.lens_photochromic %}<span class="rx-check rx-checked">✓ Photochromic</span>{% else %}<span class="rx-check">□ Photochromic</span>{% endif %}
+                    {% if prescription.lens_contact_lenses %}<span class="rx-check rx-checked">✓ Contact Lenses</span>{% else %}<span class="rx-check">□ Contact Lenses</span>{% endif %}
+                    {% if prescription.lens_blue_cut %}<span class="rx-check rx-checked">✓ Blue Cut</span>{% else %}<span class="rx-check">□ Blue Cut</span>{% endif %}
+                </div>
+            </div>
+
+            <!-- Notes + Doctor signature (side by side) -->
+            <div class="rx-signature flex items-end justify-between gap-6 mb-2 pt-2 border-t border-slate-300">
+                <div class="flex-1 min-w-0">
+                    {% if prescription.clinical_notes %}
+                    <p class="text-[11px] font-bold uppercase text-slate-600 mb-0.5">Clinical Notes</p>
+                    <p class="border border-slate-300 rounded px-2 py-1 text-[13px] text-slate-800 leading-snug">{{ prescription.clinical_notes }}</p>
+                    {% endif %}
+                    <p class="text-[11px] text-slate-500 mt-1">Issued: {{ prescription.updated_at|date:"d M Y, H:i" }}</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div class="border-b border-slate-800 w-56 h-6 mb-1 ml-auto"></div>
+                    <p class="text-[14px] font-bold text-slate-800">
+                        Dr. {% if prescription.doctor %}{{ prescription.doctor.get_full_name|default:prescription.doctor.username }}{% else %}Optometrist{% endif %}
+                    </p>
+                    <p class="text-[11px] uppercase text-slate-500 font-semibold">Doctor Signature &amp; Stamp</p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div
+                class="rx-footer border-t-2 border-slate-800 pt-1.5 text-[12px] text-slate-600 flex justify-between gap-2">
+                <span>{{ patient.branch.location|default:"Hargeisa, Somaliland" }}</span>
+                <span>Tel: {{ patient.branch.phone|default:"0633333082" }}</span>
+                <span>drbileoptical@gmail.com</span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Screen preview — A5 landscape (210 x 148 mm) */
+    .rx-card {
+        width: 210mm;
+        min-height: 148mm;
+        max-width: 100%;
+        padding: 7mm 9mm;
+        box-sizing: border-box;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        line-height: 1.35;
+    }
+
+    .rx-check {
+        display: block;
+        padding: 2px 4px;
+        border: 1px solid #cbd5e1;
+        border-radius: 2px;
+        color: #94a3b8;
+        background: #f8fafc;
+    }
+
+    .rx-check.rx-checked {
+        color: #0f172a;
+        background: #f1f5f9;
+        border-color: #475569;
+        font-weight: 700;
+    }
+
+    @media print {
+        @page {
+            size: A5 landscape;
+            margin: 0;
+        }
+
+        html,
+        body {
+            width: 210mm !important;
+            height: 148mm !important;
+            max-height: 148mm !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            background: #fff !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Remove everything except the card (and its wrappers) from the print layout,
+           so no invisible content can push the print onto a second sheet. */
+        body *:not(:has(#printable-card)):not(#printable-card):not(#printable-card *) {
+            display: none !important;
+        }
+
+        body :has(#printable-card) {
+            display: block !important;
+            position: static !important;
+            width: 210mm !important;
+            max-width: none !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            background: none !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            transform: none !important;
+        }
+
+        aside,
+        footer,
+        header,
+        nav,
+        #sidebar,
+        #sidebar-backdrop,
+        .print\:hidden,
+        .no-print {
+            display: none !important;
+        }
+
+        main {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .a5-rx-preview {
+            background: none !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #printable-card,
+        #printable-card * {
+            visibility: visible !important;
+        }
+
+        #printable-card {
+            position: static !important;
+            width: 210mm !important;
+            max-width: 210mm !important;
+            height: 148mm !important;
+            min-height: 0 !important;
+            max-height: 148mm !important;
+            margin: 0 !important;
+            padding: 7mm 9mm !important;
+            border: none !important;
+            box-shadow: none !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            page-break-after: avoid !important;
+            break-after: avoid !important;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'opticpro/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page header -->
+    <div class="mb-8 flex items-center">
+        <a href="{% url 'user_management' %}" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white mr-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+        </a>
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Create New User</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">Add a new user to the system</p>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors duration-300">
+        <form method="post" class="p-6 space-y-6">
+            {% csrf_token %}
+            
+            <!-- User Information -->
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">User Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Username *</label>
+                        <input type="text" id="username" name="username" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    </div>
+                    
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password *</label>
+                        <input type="password" id="password" name="password" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    </div>
+                    
+                    <div>
+                        <label for="role" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Role</label>
+                        <select id="role" name="role" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                            {% for role_value, role_label in roles %}
+                                <option value="{{ role_value }}">{{ role_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="branch" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Branch Assignment</label>
+                        <select id="branch" name="branch" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                            <option value="">-- Select Branch --</option>
+                            {% for branch in branches %}
+                                <option value="{{ branch.id }}">{{ branch.name }} - {{ branch.location }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branch Access -->
+            <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Branch Access</h3>
+                <div class="flex items-center">
+                    <input type="checkbox" id="works_all_branches" name="works_all_branches" class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 dark:border-gray-600 rounded">
+                    <label for="works_all_branches" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+                        This user can work at all branches (e.g., doctors, technicians, admins)
+                    </label>
+                </div>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    Check this box for staff members who need access to multiple branches, such as doctors who visit different locations or technicians who serve all branches.
+                </p>
+            </div>
+
+            <div class="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
+                <div class="flex">
+                    <svg class="w-5 h-5 text-blue-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <p class="text-sm text-blue-800 dark:text-blue-200">
+                            Only username and password are required. The user can fill their profile details (name, email, phone, address) after logging in.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-4 pt-6">
+                <a href="{% url 'user_management' %}" class="px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    Create User
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.getElementById('role');
+        const branchSelect = document.getElementById('branch');
+        const worksAllBranches = document.getElementById('works_all_branches');
+
+        function updateRoleAccess() {
+            const role = roleSelect.value;
+            if (role === 'admin' || role === 'developer') {
+                branchSelect.value = '';
+                branchSelect.disabled = true;
+                worksAllBranches.checked = true;
+                worksAllBranches.disabled = true;
+            } else {
+                branchSelect.disabled = false;
+                worksAllBranches.disabled = false;
+            }
+        }
+
+        roleSelect.addEventListener('change', updateRoleAccess);
+        updateRoleAccess();
+    });
+</script>
+{% endblock %}

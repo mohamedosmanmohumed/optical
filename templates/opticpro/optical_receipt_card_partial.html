@@ -1,0 +1,185 @@
+{% load opticpro_tags %}
+<!-- Optical Receipt — professional A5 voucher (large, clear fonts; fills the A5 sheet when printed) -->
+<div id="printable-receipt" class="optical-receipt-card bg-white text-slate-800 mx-auto font-sans">
+
+    <!-- Letterhead -->
+    <div class="receipt-header flex items-center justify-between gap-3 pb-2.5 mb-3 border-b-2 border-slate-800">
+        <div class="flex items-center gap-2.5 shrink-0">
+            {% if config and config.brand_logo %}
+                <img src="{{ config.brand_logo.url }}" alt="Logo" class="receipt-logo h-14 w-auto object-contain">
+            {% else %}
+                <div class="w-14 h-14 rounded bg-slate-800 text-white flex items-center justify-center font-bold text-xl tracking-tight">DB</div>
+            {% endif %}
+        </div>
+        <div class="flex-1 text-center px-1">
+            <h1 class="receipt-title text-[21px] font-extrabold text-slate-900 uppercase tracking-wide leading-tight">
+                {% if patient.branch %}{{ patient.branch.name }}{% else %}{{ config.brand_name|default:"Dr. Bile Optical" }}{% endif %}
+            </h1>
+            <p class="text-[12px] font-semibold text-slate-600 uppercase tracking-widest">Optical Sales Receipt</p>
+            <p class="text-[12px] text-slate-500">{% if patient.branch %}{{ patient.branch.location }}{% else %}Hargeisa, Somaliland{% endif %}</p>
+        </div>
+        <div class="text-right shrink-0 min-w-[80px]">
+            <p class="text-[11px] font-semibold uppercase text-slate-500 tracking-wide">Receipt No.</p>
+            <p class="text-[19px] font-extrabold text-slate-900 leading-tight">#{{ receipt.receipt_number }}</p>
+            <p class="text-[12px] text-slate-600">{{ patient.date|date:"d M Y" }}</p>
+        </div>
+    </div>
+
+    <!-- Patient strip -->
+    <div class="receipt-patient grid grid-cols-4 gap-2 bg-slate-50 border border-slate-300 rounded px-3 py-2 mb-3">
+        <div class="col-span-2">
+            <span class="block text-[11px] uppercase text-slate-500 font-semibold">Patient Name</span>
+            <span class="font-extrabold text-slate-900 text-[15px] leading-tight">{{ patient.fullname }}</span>
+        </div>
+        <div>
+            <span class="block text-[11px] uppercase text-slate-500 font-semibold">Phone</span>
+            <span class="font-bold text-slate-900 text-[14px]">{{ patient.phone|default:"—" }}</span>
+        </div>
+        <div>
+            <span class="block text-[11px] uppercase text-slate-500 font-semibold">Queue / ID</span>
+            <span class="font-bold text-slate-900 text-[14px]">#{{ patient.queue_number|default:patient.id }}</span>
+        </div>
+    </div>
+
+    <!-- Prescription / order type summary -->
+    <div class="receipt-eyes mb-3">
+        {% if prescription %}
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Prescription Summary</p>
+        <table class="receipt-rx-table w-full text-center border-2 border-slate-800 border-collapse">
+            <thead>
+                <tr class="bg-slate-800 text-white text-[12px]">
+                    <th class="py-1 border border-slate-500 w-14"></th>
+                    <th colspan="3" class="py-1 border border-slate-500 font-bold uppercase">OD (Right)</th>
+                    <th colspan="3" class="py-1 border border-slate-500 font-bold uppercase">OS (Left)</th>
+                </tr>
+                <tr class="bg-slate-100 text-slate-700 font-bold text-[11px]">
+                    <th class="py-0.5 border border-slate-300"></th>
+                    <th class="py-0.5 border border-slate-300">SPH</th>
+                    <th class="py-0.5 border border-slate-300">CYL</th>
+                    <th class="py-0.5 border border-slate-300">AXIS</th>
+                    <th class="py-0.5 border border-slate-300">SPH</th>
+                    <th class="py-0.5 border border-slate-300">CYL</th>
+                    <th class="py-0.5 border border-slate-300">AXIS</th>
+                </tr>
+            </thead>
+            <tbody class="font-bold text-slate-900 text-[14px]">
+                <tr>
+                    <td class="py-1 border border-slate-300 bg-slate-50 text-left pl-2 text-[11px]">Dist</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.od_dv_sph|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.od_dv_cyl|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.od_dv_axis|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.os_dv_sph|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.os_dv_cyl|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.os_dv_axis|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1 border border-slate-300 bg-slate-50 text-left pl-2 text-[11px]">Near</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.od_nv_sph|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.od_nv_cyl|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.od_nv_axis|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.os_nv_sph|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.os_nv_cyl|default:"—" }}</td>
+                    <td class="py-1 border border-slate-300">{{ prescription.os_nv_axis|default:"—" }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="text-[13px] font-semibold text-slate-700 mt-1">
+            IPD: <span class="text-slate-900 font-extrabold">{{ prescription.ipd_distance|default:"—" }}</span>
+            {% if prescription.add_power %}&nbsp;|&nbsp;ADD: <span class="text-slate-900 font-extrabold">{{ prescription.add_power }}</span>{% endif %}
+        </p>
+        {% elif patient.is_walkin %}
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Order Type</p>
+        <div class="bg-emerald-50 border border-emerald-300 rounded px-3 py-2">
+            <p class="text-[14px] font-extrabold text-emerald-800 uppercase tracking-wide">Frame / Services Only</p>
+            <p class="text-[12px] text-emerald-700 mt-0.5">No lens fabrication requested — customer is purchasing frame and/or services only.</p>
+        </div>
+        {% else %}
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Prescription Summary</p>
+        <p class="text-[13px] font-semibold text-slate-500 italic">No prescription on file — enter frame and payment details below.</p>
+        {% endif %}
+    </div>
+
+    <!-- Order & payment details -->
+    <div class="receipt-fields mb-3">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Order &amp; Payment Details</p>
+        <table class="w-full text-[13px] border-2 border-slate-800 border-collapse">
+            <tbody>
+                <tr>
+                    <td class="py-1.5 px-2.5 border border-slate-300 bg-slate-50 font-semibold text-slate-600 w-[44%]">
+                        {% if patient.is_walkin and not prescription %}Frame / Product{% else %}Nooca Muraayada / Frame{% endif %}
+                    </td>
+                    <td id="preview_lens_type_summary" class="py-1.5 px-2.5 border border-slate-300 font-bold text-slate-900">{{ receipt.lens_type_summary|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1.5 px-2.5 border border-slate-300 bg-slate-50 font-semibold text-slate-600">Qimaha Shayga / Item Price</td>
+                    <td id="preview_item_price" class="py-1.5 px-2.5 border border-slate-300 font-bold text-slate-900">${{ receipt.item_price|floatformat:2 }}</td>
+                </tr>
+                {% for item in receipt.items.all %}
+                <tr>
+                    <td class="py-1.5 px-2.5 border border-slate-300 bg-slate-50 font-semibold text-slate-600">Service: {{ item.service_name }}</td>
+                    <td class="py-1.5 px-2.5 border border-slate-300 font-bold text-slate-900">${{ item.price|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+                <tr>
+                    <td class="py-1.5 px-2.5 border border-slate-300 bg-slate-50 font-semibold text-slate-600">
+                        {% if patient.is_walkin and not prescription %}Pickup / Ready Time{% else %}Wakhtiga Diyaar Noqonayso{% endif %}
+                    </td>
+                    <td id="preview_ready_time" class="py-1.5 px-2.5 border border-slate-300 font-bold text-slate-900">{{ receipt.ready_time|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1.5 px-2.5 border border-slate-300 bg-slate-50 font-semibold text-slate-600">Numberka Macmilka</td>
+                    <td id="preview_customer_number" class="py-1.5 px-2.5 border border-slate-300 font-bold text-slate-900">{{ receipt.customer_number|default:patient.queue_number }}</td>
+                </tr>
+                <tr>
+                    <td class="py-1.5 px-2.5 border border-slate-300 bg-slate-50 font-semibold text-slate-600">Magaca Qofka iibiyay</td>
+                    <td id="preview_salesperson_name" class="py-1.5 px-2.5 border border-slate-300 font-bold text-slate-900">{{ receipt.salesperson_name|default:"—" }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Payment summary box -->
+    <div class="receipt-payment grid grid-cols-3 gap-0 border-2 border-slate-800 mb-3 text-center">
+        <div class="py-2 px-1 border-r border-slate-300">
+            <p class="text-[11px] uppercase text-slate-500 font-bold mb-0.5">Qimaha (Total)</p>
+            <p id="preview_total_price" class="text-[21px] font-extrabold text-slate-900 leading-tight">${{ receipt.total_price|floatformat:2 }}</p>
+            <p id="preview_total_slsh" class="text-[11px] text-indigo-600 font-bold whitespace-nowrap">{{ total_slsh|slsh_format }} SLSH</p>
+        </div>
+        <div class="py-2 px-1 border-r border-slate-300 bg-emerald-50">
+            <p class="text-[11px] uppercase text-emerald-700 font-bold mb-0.5">La Bixiyay (Paid)</p>
+            <p id="preview_amount_paid" class="text-[21px] font-extrabold text-emerald-800 leading-tight">${{ receipt.amount_paid|floatformat:2 }}</p>
+            <p id="preview_paid_slsh" class="text-[11px] text-indigo-600 font-bold whitespace-nowrap">{{ paid_slsh|slsh_format }} SLSH</p>
+        </div>
+        <div class="py-2 px-1 bg-rose-50">
+            <p class="text-[11px] uppercase text-rose-700 font-bold mb-0.5">Baaqiga (Balance)</p>
+            <p id="preview_balance_due" class="text-[21px] font-extrabold text-rose-800 leading-tight">${{ receipt.balance_due|floatformat:2 }}</p>
+            <p id="preview_balance_slsh" class="text-[11px] text-indigo-600 font-bold whitespace-nowrap">{{ balance_slsh|slsh_format }} SLSH</p>
+        </div>
+    </div>
+
+    <!-- Signatures -->
+    <div class="receipt-signatures grid grid-cols-2 gap-6 mb-2">
+        <div>
+            <div class="border-b border-slate-800 h-9 mb-1"></div>
+            <p class="text-[11px] uppercase text-slate-500 font-bold">Customer Signature</p>
+        </div>
+        <div>
+            <div class="border-b border-slate-800 h-9 mb-1"></div>
+            <p class="text-[11px] uppercase text-slate-500 font-bold">Staff Signature</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="receipt-footer border-t-2 border-slate-800 pt-1.5 text-center mb-0">
+        <p class="text-[13px] font-bold text-slate-700 italic mb-0.5">Mahadsanid — Thank you for choosing us</p>
+        <p class="text-[12px] text-slate-600 leading-snug">
+            Tel: {% if patient.branch %}{{ patient.branch.phone }}{% else %}063-3333082{% endif %} &nbsp;|&nbsp;
+            Merchant: 477784 &nbsp;|&nbsp;
+            {% if patient.branch %}{{ patient.branch.location }}{% else %}hadhwanag Mall{% endif %}
+        </p>
+        <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+            N/B: Murayada marka la sameeyo lama celinayo lamana badelayo. Please collect your order on the date stated above.
+        </p>
+    </div>
+
+</div>

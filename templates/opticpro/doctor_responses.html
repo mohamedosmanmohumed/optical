@@ -1,0 +1,272 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Doctor Responses & Prescriptions - ClinicOS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Page Header & Title Bar -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700/60 shadow-sm">
+        <div>
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Doctor Responses & Prescriptions</h1>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">View optometrist clinical findings, advised lenses, and printable prescription cards for cashier fulfillment.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'optical_receipt_list' %}" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-2">
+                <span>🧾 Receipt List</span>
+            </a>
+            <a href="{% url 'reception_dashboard' %}" class="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs hover:bg-gray-200 dark:hover:bg-gray-600 transition-all flex items-center gap-2">
+                ← Back to Reception
+            </a>
+            <a href="{% url 'patient_list' %}" class="px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl text-xs shadow-lg shadow-primary-500/20 transition-all flex items-center gap-2">
+                <span>Live Queue</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters & Search Toolbar -->
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/60 shadow-sm space-y-4">
+        <!-- Date Preset Quick Buttons -->
+        <div class="flex items-center gap-2 flex-wrap pb-3 border-b border-gray-100 dark:border-gray-700/60">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mr-1">Quick Date:</span>
+            <a href="{% url 'doctor_responses' %}?date_preset=today{% if query %}&q={{ query }}{% endif %}{% if selected_branch_id %}&branch_id={{ selected_branch_id }}{% endif %}"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if date_preset == 'today' %}bg-primary-600 text-white shadow-sm shadow-primary-500/30{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600{% endif %}">
+                Today
+            </a>
+            <a href="{% url 'doctor_responses' %}?date_preset=yesterday{% if query %}&q={{ query }}{% endif %}{% if selected_branch_id %}&branch_id={{ selected_branch_id }}{% endif %}"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if date_preset == 'yesterday' %}bg-primary-600 text-white shadow-sm shadow-primary-500/30{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600{% endif %}">
+                Yesterday
+            </a>
+            <a href="{% url 'doctor_responses' %}?date_preset=week{% if query %}&q={{ query }}{% endif %}{% if selected_branch_id %}&branch_id={{ selected_branch_id }}{% endif %}"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if date_preset == 'week' %}bg-primary-600 text-white shadow-sm shadow-primary-500/30{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600{% endif %}">
+                This Week
+            </a>
+            <a href="{% url 'doctor_responses' %}?date_preset=month{% if query %}&q={{ query }}{% endif %}{% if selected_branch_id %}&branch_id={{ selected_branch_id }}{% endif %}"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if date_preset == 'month' %}bg-primary-600 text-white shadow-sm shadow-primary-500/30{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600{% endif %}">
+                This Month
+            </a>
+            <a href="{% url 'doctor_responses' %}?date_preset=all{% if query %}&q={{ query }}{% endif %}{% if selected_branch_id %}&branch_id={{ selected_branch_id }}{% endif %}"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if date_preset == 'all' and not start_date and not end_date %}bg-primary-600 text-white shadow-sm shadow-primary-500/30{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600{% endif %}">
+                All Time
+            </a>
+        </div>
+
+        <form method="GET" action="{% url 'doctor_responses' %}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 items-end">
+            <!-- Search Query -->
+            <div class="md:col-span-1">
+                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Search Patient</label>
+                <div class="relative">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Name or Phone..."
+                        class="w-full pl-9 pr-3 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Start Date -->
+            <div>
+                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">From Date</label>
+                <input type="date" name="start_date" value="{{ start_date }}"
+                    class="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none">
+            </div>
+
+            <!-- End Date -->
+            <div>
+                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">To Date</label>
+                <input type="date" name="end_date" value="{{ end_date }}"
+                    class="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none">
+            </div>
+
+            <!-- Branch Filter -->
+            <div>
+                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Branch</label>
+                <select name="branch_id" class="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none">
+                    <option value="">All Branches</option>
+                    {% for b in branches %}
+                    <option value="{{ b.id }}" {% if selected_branch_id == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Submit Filter & Reset -->
+            <div class="flex items-center gap-2">
+                <button type="submit" class="w-full py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl text-xs transition-all shadow-md shadow-primary-500/20">
+                    Filter
+                </button>
+                {% if query or selected_branch_id or start_date or end_date or date_preset != 'today' %}
+                <a href="{% url 'doctor_responses' %}" class="px-3 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-xl font-bold text-xs hover:bg-gray-200 transition-all">
+                    Reset
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
+                <span>Completed Prescriptions</span>
+                <span class="px-2.5 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs font-black rounded-full">{{ total_count }}</span>
+            </h2>
+        </div>
+
+        {% if prescriptions %}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {% for item in prescriptions %}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/60 p-5 shadow-sm space-y-4 hover:shadow-md transition-shadow">
+                
+                <!-- Card Header -->
+                <div class="flex items-start justify-between pb-3 border-b border-gray-100 dark:border-gray-700/60">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-black text-gray-900 dark:text-white">{{ item.patient.fullname }}</h3>
+                            <span class="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-[10px] font-bold rounded-md">Queue #{{ item.patient.queue_number }}</span>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            📞 {{ item.patient.phone|default:"No Phone" }} | Age: {{ item.patient.age|default:"N/A" }}
+                        </p>
+                    </div>
+
+                    <div class="text-right">
+                        <span class="inline-block px-2.5 py-1 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-lg text-xs font-bold">
+                            📍 {{ item.patient.branch.name|default:"Main" }}
+                        </span>
+                        <p class="text-[10px] text-gray-400 font-semibold mt-1">
+                            Dr. {% if item.doctor %}{% if item.doctor.get_full_name %}{{ item.doctor.get_full_name|title }}{% else %}{{ item.doctor.username|title }}{% endif %}{% else %}Optometrist{% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Advised Lenses Section -->
+                <div>
+                    <h4 class="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Advised Lenses & Options:</h4>
+                    {% if item.active_lenses %}
+                    <div class="flex flex-wrap gap-1.5">
+                        {% for lens in item.active_lenses %}
+                        <span class="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-bold text-xs rounded-lg flex items-center gap-1">
+                            <span class="text-emerald-600 dark:text-emerald-400">✓</span>
+                            <span>{{ lens }}</span>
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-gray-400 italic">No specific lenses selected.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Refraction Summary Table -->
+                <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-3 border border-gray-200 dark:border-gray-700 text-xs">
+                    <div class="grid grid-cols-7 text-center font-bold text-gray-700 dark:text-gray-300 gap-1 text-[11px]">
+                        <div class="text-left font-black text-gray-400 text-[10px]">EYE</div>
+                        <div class="font-black text-primary-600 dark:text-primary-400" colspan="3">DISTANCE (D.V)</div>
+                        <div class="font-black text-emerald-600 dark:text-emerald-400" colspan="3">NEAR (N.V)</div>
+
+                        <!-- OD -->
+                        <div class="text-left font-black">Right (OD)</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">SPH: {{ item.od_dv_sph|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">CYL: {{ item.od_dv_cyl|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">AX: {{ item.od_dv_axis|default:"-" }}</div>
+                        
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">SPH: {{ item.od_nv_sph|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">CYL: {{ item.od_nv_cyl|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">AX: {{ item.od_nv_axis|default:"-" }}</div>
+
+                        <!-- OS -->
+                        <div class="text-left font-black">Left (OS)</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">SPH: {{ item.os_dv_sph|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">CYL: {{ item.os_dv_cyl|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">AX: {{ item.os_dv_axis|default:"-" }}</div>
+
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">SPH: {{ item.os_nv_sph|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">CYL: {{ item.os_nv_cyl|default:"-" }}</div>
+                        <div class="bg-white dark:bg-gray-800 py-1 rounded border dark:border-gray-700">AX: {{ item.os_nv_axis|default:"-" }}</div>
+                    </div>
+
+                    {% if item.ipd_distance or item.add_power %}
+                    <div class="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-[11px] font-bold text-gray-600 dark:text-gray-300">
+                        <span>I.P.D: {{ item.ipd_distance|default:"-" }}</span>
+                        {% if item.add_power %}<span>ADD Power: {{ item.add_power }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Doctor Notes (if any) -->
+                {% if item.clinical_notes %}
+                <div class="text-xs bg-amber-50 dark:bg-amber-900/20 p-2.5 rounded-xl border border-amber-200 dark:border-amber-800/40 text-amber-900 dark:text-amber-200">
+                    <span class="font-black">📝 Doctor Notes:</span> {{ item.clinical_notes }}
+                </div>
+                {% endif %}
+
+                <!-- Actions Footer Bar -->
+                <div class="pt-3 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between flex-wrap gap-2">
+                    <!-- Payment Status -->
+                    <div>
+                        {% if item.patient.paid_status == 'paid' %}
+                        <span class="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-black">
+                            <span>✓</span> Paid
+                        </span>
+                        {% else %}
+                        <form method="POST" action="{% url 'mark_as_paid' item.patient.id %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-sm transition-all">
+                                💳 Mark Paid
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Request Optical Receipt Voucher Action Button -->
+                        <a href="{% url 'optical_receipt' item.patient.id %}"
+                            class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-md shadow-purple-500/20 transition-all flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                            </svg>
+                            <span>Request Optical Receipt V.</span>
+                        </a>
+
+                        <!-- Print Rx Card Action -->
+                        <a href="{% url 'view_staff_prescription' item.patient.id %}" target="_blank"
+                            class="px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl text-xs shadow-md shadow-primary-500/20 transition-all flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                                </path>
+                            </svg>
+                            <span>View Rx Card</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/60 p-12 text-center space-y-3">
+            <div class="w-16 h-16 bg-purple-50 dark:bg-purple-900/30 text-purple-500 rounded-2xl flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-base font-black text-gray-900 dark:text-white">No Prescriptions Found</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+                No doctor responses or prescriptions recorded for the selected date or filters. Prescriptions will appear here automatically as doctors complete them.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

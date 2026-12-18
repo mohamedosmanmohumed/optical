@@ -1,0 +1,302 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Optical Receipt Vouchers — List{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Top Header Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div>
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+                        Optical Receipt Vouchers
+                    </h1>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        View, search, print, and audit all optical receipt orders with custom date filters.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'optical_receipt_walkin' %}" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+                <span>➕ Walk-In Receipt</span>
+            </a>
+            <a href="{% url 'doctor_responses' %}" class="px-4 py-2.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 font-bold rounded-xl text-xs hover:bg-purple-100 transition-all flex items-center gap-2">
+                <span>📋 Doctor Responses</span>
+            </a>
+            <a href="{% url 'reception_dashboard' %}" class="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs hover:bg-gray-200 transition-all flex items-center gap-2">
+                ← Reception Queue
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics (4 Grid Cards - Dynamically updated by filters) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Total Receipts -->
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Receipts</p>
+                <h3 class="text-2xl font-black text-gray-900 dark:text-white mt-1">{{ total_count }}</h3>
+                <p class="text-[11px] text-gray-400 mt-0.5">Matching filter criteria</p>
+            </div>
+            <div class="p-3 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl text-xl">
+                🧾
+            </div>
+        </div>
+
+        <!-- Total Revenue Collected -->
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Revenue Paid</p>
+                <h3 class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">${{ total_revenue|floatformat:2 }}</h3>
+                <p class="text-[11px] text-emerald-600/80 mt-0.5">Actual cash collected</p>
+            </div>
+            <div class="p-3 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-xl text-xl">
+                💵
+            </div>
+        </div>
+
+        <!-- Total Balance Due -->
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Pending Balance Due</p>
+                <h3 class="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">${{ total_balance|floatformat:2 }}</h3>
+                <p class="text-[11px] text-rose-600/80 mt-0.5">Outstanding payments</p>
+            </div>
+            <div class="p-3 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-xl text-xl">
+                ⚠️
+            </div>
+        </div>
+
+        <!-- Fully Paid Count -->
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Fully Paid Orders</p>
+                <h3 class="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1">{{ paid_count }}</h3>
+                <p class="text-[11px] text-purple-600/80 mt-0.5">Zero balance remaining</p>
+            </div>
+            <div class="p-3 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl text-xl">
+                ✅
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Comprehensive Filter Control Panel -->
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-4">
+        
+        <form method="GET" action="{% url 'optical_receipt_list' %}" class="space-y-4">
+            <input type="hidden" name="status" value="{{ status_filter }}">
+
+            <!-- Row 1: Search & Date Presets -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <input type="text" name="q" value="{{ query }}"
+                        placeholder="Search by Receipt #, Patient Name, Phone, Ticket #..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    <svg class="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+
+                <!-- Date Preset Buttons -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+                    <span class="text-xs font-bold text-gray-400 mr-1 uppercase">Date:</span>
+                    
+                    <a href="?q={{ query }}&status={{ status_filter }}&date_preset="
+                        class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all {% if not date_preset and not start_date and not end_date %}bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        All Time
+                    </a>
+
+                    <a href="?q={{ query }}&status={{ status_filter }}&date_preset=today"
+                        class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all {% if date_preset == 'today' %}bg-purple-600 text-white shadow-md shadow-purple-500/20{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        Today
+                    </a>
+
+                    <a href="?q={{ query }}&status={{ status_filter }}&date_preset=yesterday"
+                        class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all {% if date_preset == 'yesterday' %}bg-purple-600 text-white shadow-md shadow-purple-500/20{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        Yesterday
+                    </a>
+
+                    <a href="?q={{ query }}&status={{ status_filter }}&date_preset=week"
+                        class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all {% if date_preset == 'week' %}bg-purple-600 text-white shadow-md shadow-purple-500/20{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        This Week
+                    </a>
+
+                    <a href="?q={{ query }}&status={{ status_filter }}&date_preset=month"
+                        class="px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all {% if date_preset == 'month' %}bg-purple-600 text-white shadow-md shadow-purple-500/20{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        This Month
+                    </a>
+                </div>
+            </div>
+
+            <!-- Row 2: Custom Date Range Form & Action -->
+            <div class="pt-3 border-t border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+                
+                <!-- Custom Date Inputs -->
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Custom Range:</span>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-gray-400">From:</label>
+                        <input type="date" name="start_date" value="{{ start_date }}"
+                            class="px-3 py-1.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-bold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-gray-400">To:</label>
+                        <input type="date" name="end_date" value="{{ end_date }}"
+                            class="px-3 py-1.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-bold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+                    <button type="submit" class="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md shadow-purple-500/20 transition-all flex items-center gap-1">
+                        <span>Apply Filter</span>
+                    </button>
+                    {% if start_date or end_date or query or date_preset %}
+                    <a href="{% url 'optical_receipt_list' %}" class="px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold text-xs rounded-xl hover:bg-gray-200 transition-all">
+                        Reset Filters
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Status Filter Tabs -->
+                <div class="flex items-center gap-1.5 w-full sm:w-auto justify-end">
+                    <span class="text-xs font-bold text-gray-400 uppercase mr-1">Status:</span>
+                    <a href="?q={{ query }}&date_preset={{ date_preset }}&start_date={{ start_date }}&end_date={{ end_date }}&status=all"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if status_filter == 'all' or not status_filter %}bg-gray-900 text-white dark:bg-white dark:text-gray-900{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        All ({{ total_count }})
+                    </a>
+                    <a href="?q={{ query }}&date_preset={{ date_preset }}&start_date={{ start_date }}&end_date={{ end_date }}&status=paid"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if status_filter == 'paid' %}bg-emerald-600 text-white shadow-md shadow-emerald-500/20{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        Paid ({{ paid_count }})
+                    </a>
+                    <a href="?q={{ query }}&date_preset={{ date_preset }}&start_date={{ start_date }}&end_date={{ end_date }}&status=pending"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {% if status_filter == 'pending' %}bg-rose-600 text-white shadow-md shadow-rose-500/20{% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200{% endif %}">
+                        Pending ({{ pending_count }})
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+
+    <!-- Receipts Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 dark:bg-gray-900/50 text-gray-400 font-bold text-xs uppercase tracking-wider border-b border-gray-100 dark:border-gray-700">
+                        <th class="py-4 px-6">Receipt #</th>
+                        <th class="py-4 px-6">Patient Name</th>
+                        <th class="py-4 px-6">Location / Address</th>
+                        <th class="py-4 px-6">Frame / Spec</th>
+                        <th class="py-4 px-6">Total Price</th>
+                        <th class="py-4 px-6">Amount Paid</th>
+                        <th class="py-4 px-6">Balance Due</th>
+                        <th class="py-4 px-6">Payment Status</th>
+                        <th class="py-4 px-6 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-sm font-semibold text-gray-900 dark:text-white">
+                    {% for r in receipts %}
+                    <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-700/50 transition-colors">
+                        <!-- Receipt Serial Pill -->
+                        <td class="py-4 px-6 whitespace-nowrap">
+                            <span class="px-3 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 font-black text-xs rounded-full border border-purple-200 dark:border-purple-800">
+                                No: #{{ r.receipt_number }}
+                            </span>
+                            <div class="text-[11px] text-gray-400 font-normal mt-1">{{ r.created_at|date:"d/m/Y H:i" }}</div>
+                        </td>
+
+                        <!-- Patient Info -->
+                        <td class="py-4 px-6">
+                            <div class="font-black text-gray-900 dark:text-white">{{ r.patient.fullname }}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400">📞 {{ r.patient.phone|default:"N/A" }} | Ticket #{{ r.patient.queue_number }}</div>
+                            <div class="text-[11px] text-gray-400">📍 {{ r.patient.branch.name|default:"Main Branch" }}</div>
+                        </td>
+
+                        <!-- Location / Address -->
+                        <td class="py-4 px-6 max-w-[200px]">
+                            <span class="text-xs text-gray-700 dark:text-gray-300 font-semibold break-words" title="{{ r.patient.address }}">
+                                {{ r.patient.address|default:"—" }}
+                            </span>
+                        </td>
+
+                        <!-- Frame / Spec -->
+                        <td class="py-4 px-6 max-w-xs truncate">
+                            <span class="text-xs text-gray-700 dark:text-gray-300 font-semibold" title="{{ r.lens_type_summary }}">
+                                {{ r.lens_type_summary|default:"— Not specified —" }}
+                            </span>
+                            {% if r.ready_time %}
+                            <div class="text-[11px] text-purple-600 dark:text-purple-400 mt-0.5">💿 {{ r.ready_time }}</div>
+                            {% endif %}
+                        </td>
+
+                        <!-- Financials: Total Price -->
+                        <td class="py-4 px-6 font-black text-gray-900 dark:text-white whitespace-nowrap">
+                            ${{ r.total_price|floatformat:2 }}
+                        </td>
+
+                        <!-- Financials: Amount Paid -->
+                        <td class="py-4 px-6 font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                            ${{ r.amount_paid|floatformat:2 }}
+                        </td>
+
+                        <!-- Financials: Balance Due -->
+                        <td class="py-4 px-6 font-black whitespace-nowrap">
+                            {% if r.balance_due > 0 %}
+                                <span class="text-rose-600 dark:text-rose-400">${{ r.balance_due|floatformat:2 }}</span>
+                            {% else %}
+                                <span class="text-gray-400 font-normal">$0.00</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Payment Status Badge -->
+                        <td class="py-4 px-6 whitespace-nowrap">
+                            {% if r.balance_due == 0 and r.total_price > 0 %}
+                                <span class="px-3 py-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-black rounded-full border border-emerald-200 dark:border-emerald-800">
+                                    🟢 Fully Paid
+                                </span>
+                            {% elif r.amount_paid > 0 %}
+                                <span class="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-black rounded-full border border-amber-200 dark:border-amber-800">
+                                    🟡 Deposit (${{ r.balance_due|floatformat:2 }} Due)
+                                </span>
+                            {% else %}
+                                <span class="px-3 py-1 bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 text-xs font-black rounded-full border border-rose-200 dark:border-rose-800">
+                                    🔴 Unpaid
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                            <a href="{% url 'optical_receipt' r.patient.id %}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-sm transition-all">
+                                <span>🖨️ View & Print</span>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="py-12 text-center text-gray-400 font-medium">
+                            <div class="text-4xl mb-2">🧾</div>
+                            <p class="text-base font-bold text-gray-700 dark:text-gray-300">No Optical Receipts Found</p>
+                            <p class="text-xs text-gray-500 mt-1">Try adjusting your date range, status tabs, or search terms.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

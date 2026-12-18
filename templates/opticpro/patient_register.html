@@ -1,0 +1,126 @@
+{% extends 'opticpro/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Register New Patient</h1>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                Register a patient into the daily queue. Queue numbers are auto-assigned sequentially.
+            </p>
+        </div>
+        <a href="{% url 'patient_list' %}"
+            class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium">
+            View Live Queue
+        </a>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            {% if user_profile.branch %}
+            <div
+                class="p-4 bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 rounded-xl flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-primary-500 rounded-lg text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span
+                            class="text-xs font-semibold uppercase tracking-wider text-primary-700 dark:text-primary-300">Assigned
+                            Branch</span>
+                        <p class="text-base font-bold text-gray-900 dark:text-white">{{ user_profile.branch.name }} — {{ user_profile.branch.location|default:"Location not specified" }}</p>
+                    </div>
+                </div>
+                <span
+                    class="px-3 py-1 bg-primary-100 dark:bg-primary-800 text-primary-800 dark:text-primary-200 text-xs font-semibold rounded-full">Auto-Locked</span>
+            </div>
+            {% else %}
+            <div>
+                <label for="branch_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select
+                    Branch Location</label>
+                <select id="branch_id" name="branch_id"
+                    class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    {% for branch in branches %}
+                    <option value="{{ branch.id }}">{{ branch.name }} — {{ branch.location }}</option>
+                    {% endfor %}
+                </select>
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">As Admin/Developer, select the branch for this
+                    patient registration.</p>
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone
+                        Number *</label>
+                    <input type="text" id="phone" name="phone" required placeholder="e.g. +252615000000" autocomplete="off"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                </div>
+
+                <div>
+                    <label for="fullname" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full
+                        Name *</label>
+                    <input type="text" id="fullname" name="fullname" required placeholder="Enter patient's full name" autocomplete="off"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                </div>
+
+                <div class="md:col-span-2 -mt-3">
+                    {% include 'opticpro/patient_autofill_partial.html' %}
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="address" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Location / Address</label>
+                    <input type="text" id="address" name="address" maxlength="255" placeholder="e.g. Jigjiga Yar, Hargeisa"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label for="gender" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Gender
+                        *</label>
+                    <select id="gender" name="gender" required
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                        <option value="male" selected>Male </option>
+                        <option value="female">Female </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="age" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Age</label>
+                    <input type="number" id="age" name="age" min="0" max="120" placeholder="Optional age"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                </div>
+
+                <div>
+                    <label for="paid_status"
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Initial Payment
+                        Status</label>
+                    <select id="paid_status" name="paid_status"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                        <option value="not_paid">Not Paid (Pending Payment)</option>
+                        <option value="paid">Paid (Cleared for Doctor)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+                <a href="{% url 'patient_list' %}"
+                    class="px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit"
+                    class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl shadow-lg shadow-primary-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    Register Patient & Get Queue #
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

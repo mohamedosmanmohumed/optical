@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Optical Prescription Portal | {{ config.brand_name|default:"Dr. Bile Optical" }}</title>
+    {% load static %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    {% if config.brand_logo %}
+    <link rel="icon" type="image/png" href="{{ config.brand_logo.url }}">
+    {% else %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    {% endif %}
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23e0f2fe' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+        
+        .float-animation {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+            50% { box-shadow: 0 0 40px rgba(255,255,255,0.6); }
+        }
+        
+        .glow-animation {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .shimmer-effect {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .animate-fade-in-down {
+            animation: fadeInDown 0.6s ease-out forwards;
+        }
+        
+        .animate-scale-in {
+            animation: scaleIn 0.5s ease-out forwards;
+        }
+        
+        .animate-pulse-once {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        .animate-slide-in-right {
+            animation: slideInRight 0.5s ease-out forwards;
+        }
+        
+        .animate-slide-in-left {
+            animation: slideInLeft 0.5s ease-out forwards;
+        }
+        
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        
+        .animate-bounce-in {
+            animation: bounceIn 0.6s ease-out forwards;
+        }
+        
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            transform: scale(0.8) translateY(50px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+        
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Icon container styles */
+        .icon-circle {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        /* Prescription card hover effect */
+        .prescription-card {
+            transition: all 0.3s ease;
+        }
+        
+        .prescription-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        /* Button shine effect */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-shine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-shine:hover::before {
+            left: 100%;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 min-h-screen">
+
+    <!-- Hero Section -->
+    <div class="gradient-bg min-h-screen flex flex-col relative overflow-hidden">
+        <!-- Animated Background Elements -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+            <div class="absolute top-20 left-10 w-32 h-32 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+            <div class="absolute top-40 right-20 w-48 h-48 bg-purple-300/20 rounded-full blur-3xl animate-pulse delay-200"></div>
+            <div class="absolute bottom-40 left-1/4 w-40 h-40 bg-pink-300/20 rounded-full blur-3xl animate-pulse delay-400"></div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="w-full px-6 py-4 relative z-10">
+            <div class="max-w-6xl mx-auto flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    {% if config and config.brand_logo %}
+                        <img src="{{ config.brand_logo.url }}" alt="Logo" class="w-14 h-14 rounded-2xl object-cover shadow-2xl border-2 border-white/30 glow-animation">
+                    {% else %}
+                        <div class="w-14 h-14 icon-circle rounded-2xl flex items-center justify-center shadow-2xl text-white font-extrabold text-2xl glow-animation">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h1 class="text-2xl font-black text-white leading-tight animate-fade-in-down">
+                            {{ config.brand_name|default:"Dr. Bile Optical" }}
+                        </h1>
+                        <p class="text-sm font-semibold text-white/80 animate-fade-in-down delay-100">Patient Prescription Portal</p>
+                    </div>
+                </div>
+                <a href="{% url 'login' %}" class="px-6 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold rounded-xl text-sm transition-all border border-white/30 btn-shine animate-fade-in-left delay-200">
+                    <i class="fas fa-user-shield mr-2"></i>Staff Login <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Hero Content -->
+        <div class="flex-1 flex items-center justify-center px-6 py-12 relative z-10">
+            <div class="max-w-4xl w-full text-center space-y-10">
+                <!-- Floating Icon -->
+                <div class="float-animation inline-block animate-fade-in-down">
+                    <div class="w-32 h-32 icon-circle rounded-3xl flex items-center justify-center text-6xl shadow-2xl mx-auto glow-animation">
+                        <i class="fas fa-glasses text-white"></i>
+                    </div>
+                </div>
+                
+                <div class="space-y-6 animate-fade-in-up delay-100">
+                    <h2 class="text-5xl sm:text-6xl md:text-7xl font-black text-white leading-tight">
+                        Your Prescription<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200">Made Simple</span>
+                    </h2>
+                    <p class="text-xl text-white/90 max-w-2xl mx-auto font-medium">
+                        Access your detailed optical prescriptions instantly. Secure, fast, and designed for your convenience.
+                    </p>
+                </div>
+
+                <!-- Search Box -->
+                <div class="glass rounded-3xl p-8 sm:p-10 shadow-2xl border border-white/30 max-w-2xl mx-auto animate-scale-in delay-200">
+                    <form method="get" action="{% url 'public_prescription_lookup' %}" class="flex flex-col sm:flex-row gap-4">
+                        <div class="flex-1 relative">
+                            <i class="fas fa-phone absolute left-5 top-1/2 transform -translate-y-1/2 text-slate-400 text-xl"></i>
+                            <input type="text" name="phone" value="{{ phone_query }}" placeholder="Enter your phone number" required
+                                class="w-full pl-14 pr-5 py-5 rounded-2xl bg-white/95 dark:bg-slate-900 border-0 text-slate-900 dark:text-white font-semibold text-lg focus:outline-none focus:ring-4 focus:ring-white/50 shadow-inner transition-all focus:scale-105">
+                        </div>
+                        <button type="submit" id="searchBtn"
+                            class="px-10 py-5 bg-white hover:bg-white/90 text-primary-700 font-black text-lg rounded-2xl shadow-xl transition-all transform active:scale-95 whitespace-nowrap btn-shine">
+                            <span id="searchBtnText"><i class="fas fa-search mr-2"></i>Find My Rx</span>
+                            <span id="searchBtnLoading" class="hidden">
+                                <i class="fas fa-spinner animate-spin mr-2"></i>Searching...
+                            </span>
+                        </button>
+                    </form>
+                    <p class="text-sm text-white/70 mt-4 text-center">
+                        <i class="fas fa-info-circle mr-2"></i>Enter the phone number used during registration
+                    </p>
+                </div>
+
+                <!-- Features -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto pt-8">
+                    <div class="glass rounded-2xl p-6 border border-white/20 animate-fade-in-up delay-300 prescription-card">
+                        <div class="w-16 h-16 icon-circle rounded-2xl flex items-center justify-center mx-auto mb-4 glow-animation">
+                            <i class="fas fa-lock text-3xl text-white"></i>
+                        </div>
+                        <p class="text-sm font-bold text-white">Secure Access</p>
+                        <p class="text-xs text-white/70 mt-1">OTP Protected</p>
+                    </div>
+                    <div class="glass rounded-2xl p-6 border border-white/20 animate-fade-in-up delay-400 prescription-card">
+                        <div class="w-16 h-16 icon-circle rounded-2xl flex items-center justify-center mx-auto mb-4 glow-animation">
+                            <i class="fas fa-mobile-alt text-3xl text-white"></i>
+                        </div>
+                        <p class="text-sm font-bold text-white">Mobile Friendly</p>
+                        <p class="text-xs text-white/70 mt-1">Any Device</p>
+                    </div>
+                    <div class="glass rounded-2xl p-6 border border-white/20 animate-fade-in-up delay-500 prescription-card">
+                        <div class="w-16 h-16 icon-circle rounded-2xl flex items-center justify-center mx-auto mb-4 glow-animation">
+                            <i class="fas fa-bolt text-3xl text-white"></i>
+                        </div>
+                        <p class="text-sm font-bold text-white">Instant Results</p>
+                        <p class="text-xs text-white/70 mt-1">Real-time Data</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wave Divider -->
+        <div class="relative">
+            <svg class="absolute top-0 left-0 w-full h-24 sm:h-36" viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="#f8fafc"/>
+            </svg>
+            <div class="h-24 sm:h-36 bg-slate-50 dark:bg-slate-900"></div>
+        </div>
+    </div>
+
+    <!-- OTP Verification Section -->
+    {% if phone_query and requires_otp %}
+    <div class="max-w-4xl mx-auto px-6 py-12 -mt-20 relative z-10">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-10 shadow-2xl border border-slate-100 dark:border-slate-700 max-w-lg mx-auto space-y-8 animate-bounce-in">
+            <div class="text-center space-y-4">
+                <div class="w-20 h-20 bg-gradient-to-br from-amber-400 to-orange-500 text-white rounded-3xl flex items-center justify-center mx-auto text-4xl shadow-2xl glow-animation">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-black text-slate-900 dark:text-white">Privacy Protected</h3>
+                    <p class="text-base text-slate-500 dark:text-slate-400 mt-2">
+                        Enter the 6-digit code sent to
+                        <span class="font-bold text-slate-700 dark:text-slate-300">{{ masked_email }}</span>
+                    </p>
+                </div>
+            </div>
+
+            {% if otp_error %}
+                <div class="p-4 bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300 text-sm font-bold rounded-xl border border-rose-200 animate-slide-in-right flex items-center gap-3">
+                    <i class="fas fa-exclamation-circle text-xl"></i>
+                    {{ otp_error }}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'public_prescription_lookup' %}" class="space-y-6">
+                {% csrf_token %}
+                <input type="hidden" name="phone" value="{{ phone_query }}">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3 text-center">
+                        <i class="fas fa-key mr-2"></i>Verification Code
+                    </label>
+                    <input type="text" name="otp_code" maxlength="6" placeholder="123456" required autofocus
+                        class="w-full text-center tracking-widest text-4xl font-black py-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-4 focus:ring-amber-500 outline-none transition-all focus:scale-105 shadow-inner">
+                </div>
+
+                <button type="submit" name="verify_otp" value="1"
+                    class="w-full py-5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg rounded-2xl shadow-xl transition-all transform active:scale-95 btn-shine">
+                    <i class="fas fa-check-circle mr-2"></i>Verify & Access Prescription
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'public_prescription_lookup' %}" class="text-center">
+                {% csrf_token %}
+                <input type="hidden" name="phone" value="{{ phone_query }}">
+                <button type="submit" name="resend_otp" value="1" class="text-sm text-amber-600 dark:text-amber-400 font-bold hover:underline transition-all hover:text-amber-700 flex items-center justify-center gap-2 mx-auto">
+                    <i class="fas fa-redo"></i>Didn't receive code? Send again <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Results Section -->
+    {% if phone_query and not requires_otp %}
+    <div class="max-w-7xl mx-auto px-6 py-12 -mt-20 relative z-10">
+        {% if patients %}
+            <div class="text-center mb-10 animate-fade-in-up">
+                <div class="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-full shadow-xl mb-4">
+                    <i class="fas fa-check-circle text-2xl"></i>
+                    <span class="font-bold text-lg">Found {{ patients|length }} Prescription Record(s)</span>
+                </div>
+                <p class="text-base text-slate-500 dark:text-slate-400">
+                    <i class="fas fa-phone mr-2"></i>Phone: "{{ phone_query }}"
+                </p>
+            </div>
+
+            <div class="space-y-8">
+                {% for patient in patients %}
+                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-700 overflow-hidden prescription-card animate-scale-in" style="animation-delay: {{ forloop.counter0 }}0.1s;">
+                    <!-- Card Header -->
+                    <div class="bg-gradient-to-r from-primary-600 via-purple-600 to-pink-600 p-8 sm:p-10 text-white relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
+                        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                            <div class="flex items-center gap-5">
+                                <div class="w-20 h-20 icon-circle rounded-3xl flex items-center justify-center text-4xl shadow-2xl glow-animation">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-3xl font-black">{{ patient.fullname }}</h4>
+                                    <div class="flex items-center gap-4 mt-2">
+                                        {% if patient.gender %}
+                                            <span class="px-4 py-1.5 rounded-full text-xs font-bold uppercase bg-white/20 backdrop-blur-md border border-white/30">
+                                                {% if patient.gender == 'male' %}
+                                                    <i class="fas fa-mars mr-1"></i>
+                                                {% else %}
+                                                    <i class="fas fa-venus mr-1"></i>
+                                                {% endif %}
+                                                {{ patient.get_gender_display }}
+                                            </span>
+                                        {% endif %}
+                                        <span class="text-sm text-white/90 font-medium">
+                                            <i class="fas fa-phone-alt mr-2"></i>{{ patient.phone }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-white/70 font-semibold uppercase tracking-wider">Prescription Date</p>
+                                <p class="text-xl font-bold mt-1">
+                                    <i class="fas fa-calendar-alt mr-2"></i>{{ patient.date|date:"d M Y" }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- View Prescription Button -->
+                    <div class="p-8 text-center">
+                        <button onclick="openPrescriptionModal({{ forloop.counter0 }})" 
+                            class="px-10 py-5 bg-gradient-to-r from-primary-500 to-purple-600 hover:from-primary-600 hover:to-purple-700 text-white font-black text-lg rounded-2xl shadow-xl transition-all transform hover:scale-105 active:scale-95 btn-shine inline-flex items-center gap-3">
+                            <i class="fas fa-eye"></i>
+                            <span>View My Rx</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-rose-50 dark:bg-rose-900/20 text-rose-800 dark:text-rose-300 p-10 rounded-3xl border-2 border-rose-200 dark:border-rose-800 text-center space-y-6 max-w-xl mx-auto animate-bounce-in">
+                <div class="w-20 h-20 bg-gradient-to-br from-rose-400 to-red-500 text-white rounded-3xl flex items-center justify-center mx-auto text-4xl shadow-2xl">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <p class="text-2xl font-black">No prescription records found</p>
+                <p class="text-base text-rose-600 dark:text-rose-400">
+                    <i class="fas fa-info-circle mr-2"></i>Please check your phone number or contact the clinic
+                </p>
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-8 px-6 text-center">
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+            &copy; 2026 {{ config.brand_name|default:"Dr. Bile Optical System" }}. All rights reserved.
+        </p>
+        <p class="text-xs text-slate-400 dark:text-slate-500 mt-2">
+            <i class="fas fa-shield-alt mr-1"></i>Secure Patient Prescription Portal
+        </p>
+    </footer>
+
+    <!-- Prescription Modal -->
+    <div id="prescriptionModal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="modal-content bg-white dark:bg-slate-800 rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-primary-600 via-purple-600 to-pink-600 p-6 text-white relative">
+                <button onclick="closePrescriptionModal()" class="absolute top-4 right-4 w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-all">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 icon-circle rounded-2xl flex items-center justify-center text-3xl">
+                        <i class="fas fa-glasses"></i>
+                    </div>
+                    <div>
+                        <h3 id="modalPatientName" class="text-2xl font-black">Patient Name</h3>
+                        <p id="modalPatientDate" class="text-sm text-white/80 mt-1">
+                            <i class="fas fa-calendar-alt mr-2"></i>Date
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                <!-- Distance Prescription -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400 mb-3 border-b-2 border-primary-200 dark:border-primary-700 pb-2 flex items-center gap-2">
+                        <i class="fas fa-eye"></i>DISTANCE PRESCRIPTION (D.V)
+                    </h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center text-sm border-2 border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold">
+                                    <th class="py-3 px-4 text-left border-r border-slate-200 dark:border-slate-600">Eye</th>
+                                    <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-600">SPH</th>
+                                    <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-600">CYL</th>
+                                    <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-600">AXIS</th>
+                                    <th class="py-3 px-4">VA</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 font-semibold text-slate-800 dark:text-slate-200">
+                                <tr class="bg-white dark:bg-slate-800">
+                                    <td class="py-4 px-4 text-left font-bold border-r border-slate-200 dark:border-slate-600">OD (Right Eye)</td>
+                                    <td id="modalOdDvSph" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOdDvCyl" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOdDvAxis" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOdDvVa" class="py-4 px-4">—</td>
+                                </tr>
+                                <tr class="bg-slate-50 dark:bg-slate-900/30">
+                                    <td class="py-4 px-4 text-left font-bold border-r border-slate-200 dark:border-slate-600">OS (Left Eye)</td>
+                                    <td id="modalOsDvSph" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOsDvCyl" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOsDvAxis" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOsDvVa" class="py-4 px-4">—</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Near Prescription -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400 mb-3 border-b-2 border-primary-200 dark:border-primary-700 pb-2 flex items-center gap-2">
+                        <i class="fas fa-book-open"></i>NEAR PRESCRIPTION (N.V)
+                    </h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-center text-sm border-2 border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold">
+                                    <th class="py-3 px-4 text-left border-r border-slate-200 dark:border-slate-600">Eye</th>
+                                    <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-600">SPH</th>
+                                    <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-600">CYL</th>
+                                    <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-600">AXIS</th>
+                                    <th class="py-3 px-4">VA</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 font-semibold text-slate-800 dark:text-slate-200">
+                                <tr class="bg-white dark:bg-slate-800">
+                                    <td class="py-4 px-4 text-left font-bold border-r border-slate-200 dark:border-slate-600">OD (Right Eye)</td>
+                                    <td id="modalOdNvSph" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOdNvCyl" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOdNvAxis" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOdNvVa" class="py-4 px-4">—</td>
+                                </tr>
+                                <tr class="bg-slate-50 dark:bg-slate-900/30">
+                                    <td class="py-4 px-4 text-left font-bold border-r border-slate-200 dark:border-slate-600">OS (Left Eye)</td>
+                                    <td id="modalOsNvSph" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOsNvCyl" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOsNvAxis" class="py-4 px-4 border-r border-slate-200 dark:border-slate-600">—</td>
+                                    <td id="modalOsNvVa" class="py-4 px-4">—</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- IPD & ADD Power -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 pt-4 border-t-2 border-slate-200 dark:border-slate-700">
+                    <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+                            <i class="fas fa-arrows-alt-h mr-1"></i>IPD (Distance) [mm]
+                        </p>
+                        <p id="modalIpdDistance" class="text-2xl font-black text-slate-900 dark:text-white">—</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+                            <i class="fas fa-arrows-alt-h mr-1"></i>IPD (Near) [mm]
+                        </p>
+                        <p id="modalIpdNear" class="text-2xl font-black text-slate-900 dark:text-white">—</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">
+                            <i class="fas fa-plus-circle mr-1"></i>ADD Power
+                        </p>
+                        <p id="modalAddPower" class="text-2xl font-black text-slate-900 dark:text-white">—</p>
+                    </div>
+                </div>
+
+                <!-- Lenses Advised -->
+                <div id="modalLensesContainer" class="hidden mb-6">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-3 flex items-center gap-2">
+                        <i class="fas fa-tags"></i>Lenses Advised
+                    </h4>
+                    <div id="modalLenses" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Clinical Notes -->
+                <div id="modalNotesContainer" class="hidden">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 mb-3 flex items-center gap-2">
+                        <i class="fas fa-sticky-note"></i>Doctor's Notes
+                    </h4>
+                    <p id="modalNotes" class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl border border-purple-200 dark:border-purple-800"></p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-6 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="downloadPrescriptionPDF(currentRxIndex)" class="flex-1 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-lg rounded-2xl shadow-lg transition-all transform active:scale-95 btn-shine">
+                        <i class="fas fa-file-pdf mr-2"></i>Download PDF
+                    </button>
+                    <button onclick="closePrescriptionModal()" class="flex-1 py-4 bg-gradient-to-r from-slate-500 to-slate-600 hover:from-slate-600 hover:to-slate-700 text-white font-black text-lg rounded-2xl shadow-lg transition-all transform active:scale-95 btn-shine">
+                        <i class="fas fa-times mr-2"></i>Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Modal and Animations -->
+    <script>
+        const brandInfo = {
+            name: "{{ config.brand_name|default:'Dr. Bile Optical'|escapejs }}",
+            logo: "{% if config and config.brand_logo %}{{ config.brand_logo.url|escapejs }}{% endif %}",
+            location: "{{ config.location|default:''|escapejs }}",
+            address: "{{ config.address|default:''|escapejs }}",
+            phone: "{{ config.phone|default:''|escapejs }}",
+            email: "{{ config.email|default:''|escapejs }}"
+        };
+
+        let currentRxIndex = 0;
+
+        const prescriptionData = [
+            {% for patient in patients %}
+            {
+                fullname: "{{ patient.fullname|escapejs }}",
+                date: "{{ patient.date|date:'d M Y' }}",
+                phone: "{{ patient.phone|default:''|escapejs }}",
+                gender: "{{ patient.get_gender_display|default:''|escapejs }}",
+                age: "{{ patient.age|default:''|escapejs }}",
+                queue: "{{ patient.queue_number|default:''|escapejs }}",
+                branch: "{{ patient.branch.name|default:''|escapejs }}",
+                branchLocation: "{{ patient.branch.location|default:''|escapejs }}",
+                doctor: "{% if patient.prescription.doctor %}{{ patient.prescription.doctor.get_full_name|default:patient.prescription.doctor.username|escapejs }}{% endif %}",
+                prescription: {
+                    od_dv_sph: "{{ patient.prescription.od_dv_sph|default:''|escapejs }}",
+                    od_dv_cyl: "{{ patient.prescription.od_dv_cyl|default:''|escapejs }}",
+                    od_dv_axis: "{{ patient.prescription.od_dv_axis|default:''|escapejs }}",
+                    od_dv_va: "{{ patient.prescription.od_dv_va|default:''|escapejs }}",
+                    os_dv_sph: "{{ patient.prescription.os_dv_sph|default:''|escapejs }}",
+                    os_dv_cyl: "{{ patient.prescription.os_dv_cyl|default:''|escapejs }}",
+                    os_dv_axis: "{{ patient.prescription.os_dv_axis|default:''|escapejs }}",
+                    os_dv_va: "{{ patient.prescription.os_dv_va|default:''|escapejs }}",
+                    od_nv_sph: "{{ patient.prescription.od_nv_sph|default:''|escapejs }}",
+                    od_nv_cyl: "{{ patient.prescription.od_nv_cyl|default:''|escapejs }}",
+                    od_nv_axis: "{{ patient.prescription.od_nv_axis|default:''|escapejs }}",
+                    od_nv_va: "{{ patient.prescription.od_nv_va|default:''|escapejs }}",
+                    os_nv_sph: "{{ patient.prescription.os_nv_sph|default:''|escapejs }}",
+                    os_nv_cyl: "{{ patient.prescription.os_nv_cyl|default:''|escapejs }}",
+                    os_nv_axis: "{{ patient.prescription.os_nv_axis|default:''|escapejs }}",
+                    os_nv_va: "{{ patient.prescription.os_nv_va|default:''|escapejs }}",
+                    ipd_distance: "{{ patient.prescription.ipd_distance|default:''|escapejs }}",
+                    ipd_near: "{{ patient.prescription.ipd_near|default:''|escapejs }}",
+                    add_power: "{{ patient.prescription.add_power|default:''|escapejs }}",
+                    od_vasc: "{{ patient.prescription.od_vasc|default:''|escapejs }}",
+                    od_vacc: "{{ patient.prescription.od_vacc|default:''|escapejs }}",
+                    od_vaph: "{{ patient.prescription.od_vaph|default:''|escapejs }}",
+                    os_vasc: "{{ patient.prescription.os_vasc|default:''|escapejs }}",
+                    os_vacc: "{{ patient.prescription.os_vacc|default:''|escapejs }}",
+                    os_vaph: "{{ patient.prescription.os_vaph|default:''|escapejs }}",
+                    od_auto_refract: "{{ patient.prescription.od_auto_refract|default:''|escapejs }}",
+                    os_auto_refract: "{{ patient.prescription.os_auto_refract|default:''|escapejs }}",
+                    prev_od_dv_sph: "{{ patient.prescription.prev_od_dv_sph|default:''|escapejs }}",
+                    prev_od_dv_cyl: "{{ patient.prescription.prev_od_dv_cyl|default:''|escapejs }}",
+                    prev_od_dv_axis: "{{ patient.prescription.prev_od_dv_axis|default:''|escapejs }}",
+                    prev_od_dv_va: "{{ patient.prescription.prev_od_dv_va|default:''|escapejs }}",
+                    prev_os_dv_sph: "{{ patient.prescription.prev_os_dv_sph|default:''|escapejs }}",
+                    prev_os_dv_cyl: "{{ patient.prescription.prev_os_dv_cyl|default:''|escapejs }}",
+                    prev_os_dv_axis: "{{ patient.prescription.prev_os_dv_axis|default:''|escapejs }}",
+                    prev_os_dv_va: "{{ patient.prescription.prev_os_dv_va|default:''|escapejs }}",
+                    prev_od_nv_sph: "{{ patient.prescription.prev_od_nv_sph|default:''|escapejs }}",
+                    prev_od_nv_cyl: "{{ patient.prescription.prev_od_nv_cyl|default:''|escapejs }}",
+                    prev_od_nv_axis: "{{ patient.prescription.prev_od_nv_axis|default:''|escapejs }}",
+                    prev_od_nv_va: "{{ patient.prescription.prev_od_nv_va|default:''|escapejs }}",
+                    prev_os_nv_sph: "{{ patient.prescription.prev_os_nv_sph|default:''|escapejs }}",
+                    prev_os_nv_cyl: "{{ patient.prescription.prev_os_nv_cyl|default:''|escapejs }}",
+                    prev_os_nv_axis: "{{ patient.prescription.prev_os_nv_axis|default:''|escapejs }}",
+                    prev_os_nv_va: "{{ patient.prescription.prev_os_nv_va|default:''|escapejs }}",
+                    active_lenses: {% if patient.prescription.active_lenses %}{{ patient.prescription.active_lenses|safe }}{% else %}[]{% endif %},
+                    clinical_notes: "{{ patient.prescription.clinical_notes|default:''|escapejs }}"
+                }
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        // Open modal with prescription data
+        function openPrescriptionModal(index) {
+            const data = prescriptionData[index];
+            if (!data) return;
+            currentRxIndex = index;
+
+            // Update modal content
+            document.getElementById('modalPatientName').textContent = data.fullname;
+            document.getElementById('modalPatientDate').innerHTML = '<i class="fas fa-calendar-alt mr-2"></i>' + data.date;
+            
+            // Distance prescription
+            document.getElementById('modalOdDvSph').textContent = data.prescription.od_dv_sph || '—';
+            document.getElementById('modalOdDvCyl').textContent = data.prescription.od_dv_cyl || '—';
+            document.getElementById('modalOdDvAxis').textContent = data.prescription.od_dv_axis || '—';
+            document.getElementById('modalOdDvVa').textContent = data.prescription.od_dv_va || '—';
+            document.getElementById('modalOsDvSph').textContent = data.prescription.os_dv_sph || '—';
+            document.getElementById('modalOsDvCyl').textContent = data.prescription.os_dv_cyl || '—';
+            document.getElementById('modalOsDvAxis').textContent = data.prescription.os_dv_axis || '—';
+            document.getElementById('modalOsDvVa').textContent = data.prescription.os_dv_va || '—';
+            
+            // Near prescription
+            document.getElementById('modalOdNvSph').textContent = data.prescription.od_nv_sph || '—';
+            document.getElementById('modalOdNvCyl').textContent = data.prescription.od_nv_cyl || '—';
+            document.getElementById('modalOdNvAxis').textContent = data.prescription.od_nv_axis || '—';
+            document.getElementById('modalOdNvVa').textContent = data.prescription.od_nv_va || '—';
+            document.getElementById('modalOsNvSph').textContent = data.prescription.os_nv_sph || '—';
+            document.getElementById('modalOsNvCyl').textContent = data.prescription.os_nv_cyl || '—';
+            document.getElementById('modalOsNvAxis').textContent = data.prescription.os_nv_axis || '—';
+            document.getElementById('modalOsNvVa').textContent = data.prescription.os_nv_va || '—';
+            
+            // IPD & ADD
+            document.getElementById('modalIpdDistance').textContent = data.prescription.ipd_distance || '—';
+            document.getElementById('modalIpdNear').textContent = data.prescription.ipd_near || '—';
+            document.getElementById('modalAddPower').textContent = data.prescription.add_power || '—';
+            
+            // Lenses
+            const lensesContainer = document.getElementById('modalLensesContainer');
+            const lensesDiv = document.getElementById('modalLenses');
+            if (data.prescription.active_lenses && data.prescription.active_lenses.length > 0) {
+                lensesContainer.classList.remove('hidden');
+                lensesDiv.innerHTML = data.prescription.active_lenses.map(lens => 
+                    `<span class="px-4 py-2 bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 font-bold rounded-xl text-sm border border-emerald-200 dark:border-emerald-700">
+                        <i class="fas fa-check mr-1"></i>${lens}
+                    </span>`
+                ).join('');
+            } else {
+                lensesContainer.classList.add('hidden');
+            }
+            
+            // Clinical notes
+            const notesContainer = document.getElementById('modalNotesContainer');
+            const notesDiv = document.getElementById('modalNotes');
+            if (data.prescription.clinical_notes) {
+                notesContainer.classList.remove('hidden');
+                notesDiv.textContent = data.prescription.clinical_notes;
+            } else {
+                notesContainer.classList.add('hidden');
+            }
+            
+            // Show modal
+            document.getElementById('prescriptionModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closePrescriptionModal() {
+            document.getElementById('prescriptionModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('prescriptionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePrescriptionModal();
+            }
+        });
+
+        // Close.modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePrescriptionModal();
+            }
+        });
+
+        // Search button loading state
+        const searchForm = document.querySelector('form[method="get"]');
+        if (searchForm) {
+            searchForm.addEventListener('submit', function() {
+                const btn = document.getElementById('searchBtn');
+                const btnText = document.getElementById('searchBtnText');
+                const btnLoading = document.getElementById('searchBtnLoading');
+                
+                if (btn && btnText && btnLoading) {
+                    btnText.classList.add('hidden');
+                    btnLoading.classList.remove('hidden');
+                    btn.disabled = true;
+                }
+            });
+        }
+
+        // Initialize modal as hidden
+        document.getElementById('prescriptionModal').classList.remove('active');
+
+        function val(v) {
+            return (v === undefined || v === null || String(v).trim() === '') ? '—' : String(v);
+        }
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function hasAny(rx, keys) {
+            return keys.some(k => rx[k] && String(rx[k]).trim());
+        }
+
+        function rxTable(title, rows) {
+            return `
+                <p style="margin:8px 0 4px;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#334155;">${title}</p>
+                <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:8px;text-align:center;">
+                    <thead>
+                        <tr style="background:#0f172a;color:#fff;">
+                            <th style="border:1px solid #334155;padding:4px;text-align:left;">Eye</th>
+                            <th style="border:1px solid #334155;padding:4px;">SPH</th>
+                            <th style="border:1px solid #334155;padding:4px;">CYL</th>
+                            <th style="border:1px solid #334155;padding:4px;">AXIS</th>
+                            <th style="border:1px solid #334155;padding:4px;">VA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>`;
+        }
+
+        function rxRow(label, sph, cyl, axis, va, alt) {
+            const bg = alt ? '#f8fafc' : '#ffffff';
+            return `<tr style="background:${bg};">
+                <td style="border:1px solid #cbd5e1;padding:4px;text-align:left;font-weight:700;">${label}</td>
+                <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(sph))}</td>
+                <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(cyl))}</td>
+                <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(axis))}</td>
+                <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(va))}</td>
+            </tr>`;
+        }
+
+        function buildA5PrescriptionHtml(data) {
+            const rx = data.prescription || {};
+            const contactBits = [brandInfo.location, brandInfo.address, brandInfo.phone, brandInfo.email]
+                .filter(v => v && String(v).trim())
+                .map(escapeHtml);
+            const logoSrc = getBrandLogoSrc();
+            const logoHtml = logoSrc
+                ? `<img src="${escapeHtml(logoSrc)}" alt="Logo" style="height:42px;width:auto;max-width:70px;object-fit:contain;display:block;">`
+                : `<div style="width:42px;height:42px;background:#0f172a;color:#fff;display:table-cell;text-align:center;vertical-align:middle;font-weight:700;font-size:12px;">Rx</div>`;
+
+            const vaHtml = hasAny(rx, ['od_vasc','od_vacc','od_vaph','os_vasc','os_vacc','os_vaph']) ? `
+                <p style="margin:8px 0 4px;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#334155;">Visual Acuity</p>
+                <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:8px;text-align:center;">
+                    <tr style="background:#0f172a;color:#fff;">
+                        <th style="border:1px solid #334155;padding:4px;text-align:left;">Eye</th>
+                        <th style="border:1px solid #334155;padding:4px;">VASC</th>
+                        <th style="border:1px solid #334155;padding:4px;">VACC</th>
+                        <th style="border:1px solid #334155;padding:4px;">VAPH</th>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:left;font-weight:700;">OD</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.od_vasc))}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.od_vacc))}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.od_vaph))}</td>
+                    </tr>
+                    <tr style="background:#f8fafc;">
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:left;font-weight:700;">OS</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.os_vasc))}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.os_vacc))}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.os_vaph))}</td>
+                    </tr>
+                </table>` : '';
+
+            const autoHtml = hasAny(rx, ['od_auto_refract','os_auto_refract']) ? `
+                <p style="margin:8px 0 4px;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#334155;">Auto Refract</p>
+                <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:8px;">
+                    <tr><td style="border:1px solid #cbd5e1;padding:4px;font-weight:700;width:20%;">OD</td><td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.od_auto_refract))}</td></tr>
+                    <tr style="background:#f8fafc;"><td style="border:1px solid #cbd5e1;padding:4px;font-weight:700;">OS</td><td style="border:1px solid #cbd5e1;padding:4px;">${escapeHtml(val(rx.os_auto_refract))}</td></tr>
+                </table>` : '';
+
+            const prevHtml = hasAny(rx, [
+                'prev_od_dv_sph','prev_od_dv_cyl','prev_od_dv_axis','prev_od_dv_va',
+                'prev_os_dv_sph','prev_os_dv_cyl','prev_os_dv_axis','prev_os_dv_va',
+                'prev_od_nv_sph','prev_od_nv_cyl','prev_od_nv_axis','prev_od_nv_va',
+                'prev_os_nv_sph','prev_os_nv_cyl','prev_os_nv_axis','prev_os_nv_va'
+            ]) ? (
+                rxTable('Previous Distance (D.V)',
+                    rxRow('OD (Right)', rx.prev_od_dv_sph, rx.prev_od_dv_cyl, rx.prev_od_dv_axis, rx.prev_od_dv_va, false) +
+                    rxRow('OS (Left)', rx.prev_os_dv_sph, rx.prev_os_dv_cyl, rx.prev_os_dv_axis, rx.prev_os_dv_va, true)
+                ) +
+                rxTable('Previous Near (N.V)',
+                    rxRow('OD (Right)', rx.prev_od_nv_sph, rx.prev_od_nv_cyl, rx.prev_od_nv_axis, rx.prev_od_nv_va, false) +
+                    rxRow('OS (Left)', rx.prev_os_nv_sph, rx.prev_os_nv_cyl, rx.prev_os_nv_axis, rx.prev_os_nv_va, true)
+                )
+            ) : '';
+
+            const lenses = (rx.active_lenses || []).map(l =>
+                `<span style="display:inline-block;border:1px solid #86efac;background:#f0fdf4;color:#166534;font-size:8px;font-weight:700;padding:3px 6px;margin:0 4px 4px 0;">${escapeHtml(l)}</span>`
+            ).join('');
+
+            return `
+                <div style="box-sizing:border-box;width:138mm;min-height:200mm;padding:0;background:#ffffff;color:#0f172a;font-family:Arial,Helvetica,sans-serif;">
+                    <table style="width:100%;border-collapse:collapse;margin-bottom:8px;border-bottom:2px solid #0f172a;">
+                        <tr>
+                            <td style="width:74px;vertical-align:middle;padding:0 8px 8px 0;">${logoHtml}</td>
+                            <td style="vertical-align:middle;padding:0 4px 8px;">
+                                <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;">${escapeHtml(brandInfo.name)}</div>
+                                <div style="font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#64748b;margin-top:2px;">Optical Prescription</div>
+                                ${contactBits.length ? `<div style="font-size:7.5px;color:#475569;margin-top:4px;line-height:1.4;">${contactBits.join(' · ')}</div>` : ''}
+                            </td>
+                            <td style="width:70px;vertical-align:top;text-align:right;padding:0 0 8px;">
+                                <div style="font-size:7px;color:#64748b;text-transform:uppercase;font-weight:700;">Queue</div>
+                                <div style="font-size:12px;font-weight:800;">#${escapeHtml(val(data.queue))}</div>
+                                <div style="font-size:8px;margin-top:4px;">${escapeHtml(val(data.date))}</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:8px;background:#f8fafc;">
+                        <tr>
+                            <td style="border:1px solid #cbd5e1;padding:5px;width:40%;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">Patient</span><strong>${escapeHtml(val(data.fullname))}</strong></td>
+                            <td style="border:1px solid #cbd5e1;padding:5px;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">Age</span><strong>${escapeHtml(val(data.age))}</strong></td>
+                            <td style="border:1px solid #cbd5e1;padding:5px;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">Gender</span><strong>${escapeHtml(val(data.gender))}</strong></td>
+                            <td style="border:1px solid #cbd5e1;padding:5px;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">Phone</span><strong>${escapeHtml(val(data.phone))}</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="border:1px solid #cbd5e1;padding:5px;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">Branch</span><strong>${escapeHtml(val(data.branch))}${data.branchLocation ? ' — ' + escapeHtml(data.branchLocation) : ''}</strong></td>
+                            <td colspan="3" style="border:1px solid #cbd5e1;padding:5px;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">Doctor</span><strong>${escapeHtml(val(data.doctor))}</strong></td>
+                        </tr>
+                    </table>
+
+                    ${vaHtml}
+                    ${autoHtml}
+                    ${prevHtml}
+
+                    ${rxTable('Distance Prescription (D.V)',
+                        rxRow('OD (Right)', rx.od_dv_sph, rx.od_dv_cyl, rx.od_dv_axis, rx.od_dv_va, false) +
+                        rxRow('OS (Left)', rx.os_dv_sph, rx.os_dv_cyl, rx.os_dv_axis, rx.os_dv_va, true)
+                    )}
+                    ${rxTable('Near Prescription (N.V)',
+                        rxRow('OD (Right)', rx.od_nv_sph, rx.od_nv_cyl, rx.od_nv_axis, rx.od_nv_va, false) +
+                        rxRow('OS (Left)', rx.os_nv_sph, rx.os_nv_cyl, rx.os_nv_axis, rx.os_nv_va, true)
+                    )}
+
+                    <table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:8px;text-align:center;">
+                        <tr>
+                            <td style="border:1px solid #cbd5e1;padding:6px;width:33%;background:#f8fafc;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">IPD Distance (mm)</span><strong style="font-size:12px;">${escapeHtml(val(rx.ipd_distance))}</strong></td>
+                            <td style="border:1px solid #cbd5e1;padding:6px;width:33%;background:#f8fafc;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">IPD Near (mm)</span><strong style="font-size:12px;">${escapeHtml(val(rx.ipd_near))}</strong></td>
+                            <td style="border:1px solid #cbd5e1;padding:6px;width:33%;background:#f8fafc;"><span style="display:block;font-size:7px;color:#64748b;text-transform:uppercase;">ADD Power</span><strong style="font-size:12px;">${escapeHtml(val(rx.add_power))}</strong></td>
+                        </tr>
+                    </table>
+
+                    ${lenses ? `<p style="margin:8px 0 4px;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#166534;">Lenses Advised</p><div style="margin-bottom:8px;">${lenses}</div>` : ''}
+
+                    ${rx.clinical_notes ? `<p style="margin:8px 0 4px;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b21a8;">Doctor's Notes</p><div style="border:1px solid #e9d5ff;background:#faf5ff;padding:6px;font-size:8px;white-space:pre-wrap;margin-bottom:8px;">${escapeHtml(rx.clinical_notes)}</div>` : ''}
+
+                    <div style="margin-top:12px;padding-top:8px;border-top:1px solid #cbd5e1;text-align:center;font-size:7px;color:#64748b;">
+                        ${escapeHtml(brandInfo.name)} · Patient prescription copy
+                    </div>
+                </div>`;
+        }
+
+        function getBrandLogoSrc() {
+            const navImg = document.querySelector('nav img');
+            if (navImg && navImg.complete && navImg.naturalWidth) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = navImg.naturalWidth;
+                    canvas.height = navImg.naturalHeight;
+                    canvas.getContext('2d').drawImage(navImg, 0, 0);
+                    return canvas.toDataURL('image/png');
+                } catch (e) {
+                    return brandInfo.logo || navImg.src || '';
+                }
+            }
+            return brandInfo.logo || '';
+        }
+
+        function waitForImages(el) {
+            const imgs = Array.from(el.querySelectorAll('img'));
+            if (!imgs.length) return Promise.resolve();
+            return Promise.all(imgs.map(img => {
+                if (img.complete && img.naturalWidth) return Promise.resolve();
+                return new Promise(resolve => {
+                    const done = () => resolve();
+                    img.addEventListener('load', done, { once: true });
+                    img.addEventListener('error', done, { once: true });
+                });
+            }));
+        }
+
+        function downloadPrescriptionPDF(index) {
+            if (index === undefined || index === null) index = currentRxIndex;
+            const data = prescriptionData[index];
+            if (!data) return;
+
+            const existing = document.getElementById('rxPdfCapture');
+            if (existing) existing.remove();
+
+            const sheet = document.createElement('div');
+            sheet.id = 'rxPdfCapture';
+            sheet.style.cssText = 'position:fixed;left:0;top:0;width:148mm;padding:5mm;background:#ffffff;z-index:2147483646;box-sizing:border-box;';
+            sheet.innerHTML = buildA5PrescriptionHtml(data);
+            document.body.appendChild(sheet);
+
+            const filename = `${String(data.fullname).replace(/[^\w\-]+/g, '_')}_Prescription.pdf`;
+            const opt = {
+                margin: 0,
+                filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: sheet.scrollWidth,
+                    windowHeight: sheet.scrollHeight
+                },
+                jsPDF: {
+                    unit: 'mm',
+                    format: 'a5',
+                    orientation: 'portrait'
+                },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
+            waitForImages(sheet).then(() => new Promise(r => setTimeout(r, 80))).then(() => {
+                return html2pdf().set(opt).from(sheet).save();
+            }).then(() => {
+                sheet.remove();
+            }).catch(err => {
+                console.error('PDF generation error:', err);
+                sheet.remove();
+                alert('Error generating PDF. Please try again.');
+            });
+        }
+
+        function downloadPrescriptionPDFDirect(index) {
+            downloadPrescriptionPDF(index);
+        }
+    </script>
+
+</body>
+</html>

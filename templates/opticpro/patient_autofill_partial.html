@@ -1,0 +1,94 @@
+<!-- Returning-customer autofill: type phone OR name (any order) to find an existing customer -->
+<div id="patient-autofill-box" class="hidden mt-1 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 p-3 text-sm">
+    <p id="patient-autofill-title" class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 mb-2"></p>
+    <div id="patient-autofill-list" class="space-y-1.5"></div>
+</div>
+
+<script>
+(function () {
+    const box = document.getElementById('patient-autofill-box');
+    const form = box.closest('form');
+    const field = name => form.querySelector(`[name="${name}"]`);
+    const phoneInput = field('phone');
+    const nameInput = field('fullname');
+    const title = document.getElementById('patient-autofill-title');
+    const list = document.getElementById('patient-autofill-list');
+    const lookupUrl = "{% url 'patient_lookup' %}";
+    let timer = null;
+    let lastQuery = '';
+
+    function fillFrom(p) {
+        nameInput.value = p.fullname || nameInput.value;
+        if (p.phone) phoneInput.value = p.phone;
+        if (p.gender && field('gender')) field('gender').value = p.gender;
+        if (p.age && field('age')) field('age').value = p.age;
+        if (p.address && field('address')) field('address').value = p.address;
+        title.textContent = '✓ Returning customer — details filled';
+        list.innerHTML = '';
+        setTimeout(() => box.classList.add('hidden'), 2500);
+    }
+
+    function render(matches, byPhone) {
+        list.innerHTML = '';
+        if (!matches.length) { box.classList.add('hidden'); return; }
+
+        // Exact phone match with a single customer: fill automatically (empty fields only)
+        if (byPhone && matches.length === 1) {
+            const p = matches[0];
+            const typedName = nameInput.value.trim();
+            if (!typedName || typedName.toLowerCase() === p.fullname.toLowerCase()) {
+                fillFrom(p);
+                box.classList.remove('hidden');
+                return;
+            }
+        }
+
+        title.textContent = byPhone
+            ? 'This phone is already registered — click to use:'
+            : 'Existing customers with this name — click to use:';
+        matches.forEach(p => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors';
+            const details = [p.phone, p.age ? `Age ${p.age}` : '', p.address, p.last_visit ? `Last visit ${p.last_visit}` : '']
+                .filter(Boolean).join(' · ');
+            btn.innerHTML = '<span class="font-bold text-gray-900 dark:text-white"></span>'
+                + '<span class="block text-xs text-gray-500 dark:text-gray-400"></span>';
+            btn.children[0].textContent = p.fullname;
+            btn.children[1].textContent = details;
+            btn.addEventListener('click', () => fillFrom(p));
+            list.appendChild(btn);
+        });
+        box.classList.remove('hidden');
+    }
+
+    function lookup(param, value) {
+        const query = `${param}=${encodeURIComponent(value)}`;
+        if (query === lastQuery) return;
+        lastQuery = query;
+        fetch(`${lookupUrl}?${query}`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => r.ok ? r.json() : { matches: [] })
+            .then(data => { if (query === lastQuery) render(data.matches || [], param === 'phone'); })
+            .catch(() => {});
+    }
+
+    function schedule(fn) {
+        clearTimeout(timer);
+        timer = setTimeout(fn, 400);
+    }
+
+    phoneInput.addEventListener('input', () => schedule(() => {
+        const digits = phoneInput.value.replace(/\D/g, '');
+        if (digits.length >= 7) lookup('phone', phoneInput.value.trim());
+        else { lastQuery = ''; box.classList.add('hidden'); }
+    }));
+
+    // Name-first: only suggest by name while the phone is still empty
+    nameInput.addEventListener('input', () => schedule(() => {
+        const name = nameInput.value.trim();
+        if (phoneInput.value.replace(/\D/g, '').length >= 7) return;
+        if (name.length >= 3) lookup('name', name);
+        else { lastQuery = ''; box.classList.add('hidden'); }
+    }));
+})();
+</script>

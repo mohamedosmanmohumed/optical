@@ -1,0 +1,88 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Import System Data{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-blue-900 via-indigo-950 to-blue-900 text-white rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="space-y-2 z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 border border-blue-400/30 rounded-full text-blue-300 text-xs font-bold uppercase tracking-wider">
+                📥 Data Import
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black">Import System Data</h1>
+            <p class="text-sm text-slate-300 max-w-xl">
+                Restore your system data from a previously exported ZIP backup file. This will import patients, prescriptions, receipts, expenses, and other system data.
+            </p>
+        </div>
+        <div class="shrink-0 text-center z-10 mt-4">
+            <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-3xl mx-auto border border-white/20 shadow-inner">
+                📥
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Form -->
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 dark:border-slate-700 space-y-6">
+        <h2 class="text-lg font-black text-slate-900 dark:text-white">Upload Backup File</h2>
+        
+        <form method="post" action="/branch-admin/import-data/" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-2">
+                    Select ZIP Backup File *
+                </label>
+                <div class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-6 text-center hover:border-blue-500 dark:hover:border-blue-400 transition-colors">
+                    <input type="file" name="import_file" accept=".zip" required id="importFile"
+                        class="hidden">
+                    <label for="importFile" class="cursor-pointer">
+                        <div class="text-4xl mb-2">📦</div>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Click to upload or drag and drop</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ZIP files only (max 50MB)</p>
+                    </label>
+                    <div id="fileName" class="mt-2 text-sm font-bold text-blue-600 dark:text-blue-400 hidden"></div>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 dark:bg-amber-900/30 rounded-2xl p-4 border border-amber-200 dark:border-amber-800">
+                <h3 class="text-xs font-bold uppercase text-amber-800 dark:text-amber-300 mb-2">⚠️ Important Notes</h3>
+                <ul class="text-xs text-amber-700 dark:text-amber-400 space-y-1">
+                    <li>• Import will add new data and update existing records</li>
+                    <li>• User accounts will be created with default passwords</li>
+                    <li>• Existing users with the same username will be skipped</li>
+                    <li>• System configuration will be updated from the backup</li>
+                    <li>• This process cannot be undone - consider backing up first</li>
+                </ul>
+            </div>
+
+            <div class="pt-2 flex justify-end gap-3">
+                <a href="/branch-admin/" 
+                    class="px-6 py-3 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm rounded-2xl hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit"
+                    class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-black text-sm rounded-2xl shadow-lg transition-all transform active:scale-95">
+                    📥 Import Data
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+    // File input display
+    document.getElementById('importFile').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        const fileNameDisplay = document.getElementById('fileName');
+        if (fileName) {
+            fileNameDisplay.textContent = `Selected: ${fileName}`;
+            fileNameDisplay.classList.remove('hidden');
+        } else {
+            fileNameDisplay.classList.add('hidden');
+        }
+    });
+</script>
+{% endblock %}

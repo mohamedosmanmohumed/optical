@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Bile - Optical</title>
+    {% load static %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-enter {
+            animation: slideUp 0.3s ease-out;
+        }
+    </style>
+    {% if config.brand_logo %}
+    <link rel="icon" type="image/png" href="{{ config.brand_logo.url }}">
+    {% else %}
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    {% endif %}
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+
+        <!-- Mobile Top Navbar -->
+        <div
+            class="md:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+            <div class="flex items-center space-x-3">
+                {% if config.brand_logo %}
+                <img src="{{ config.brand_logo.url }}" alt="{{ config.brand_name }}" 
+                    class="w-9 h-9 rounded-xl object-cover shadow-md">
+                {% else %}
+                <div
+                    class="w-9 h-9 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center shadow-md">
+                    <span class="text-white font-bold text-lg">DB</span>
+                </div>
+                {% endif %}
+                <span class="text-lg font-bold text-gray-900 dark:text-white">{{ config.brand_name|default:"Dr. Bile ClinicOS" }}</span>
+            </div>
+            <button id="mobile-menu-toggle"
+                class="p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Sidebar Overlay for Mobile -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-40 hidden md:hidden"></div>
+
+        <!-- Sidebar Navigation Container -->
+        <aside id="sidebar"
+            class="fixed top-0 left-0 bottom-0 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 z-50 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+
+            <!-- Top Logo & Navigation Section -->
+            <div class="flex-1 overflow-y-auto px-4 py-6 space-y-8">
+
+                <!-- Brand Header -->
+                <div class="flex items-center space-x-3 px-2">
+                    {% if config.brand_logo %}
+                    <img src="{{ config.brand_logo.url }}" alt="{{ config.brand_name }}" 
+                        class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-primary-500/30">
+                    {% else %}
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/30">
+                        <span class="text-white font-extrabold text-xl">DB</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900 dark:text-white leading-tight">{{ config.brand_name|default:"Dr. Bile" }}</h1>
+                        <p class="text-xs font-semibold text-primary-600 dark:text-primary-400">Optical System</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links List -->
+                <nav class="space-y-6">
+
+                    <!-- General Links -->
+                    <div>
+                        <p
+                            class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                            Main Navigation</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'dashboard' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                                    </path>
+                                </svg>
+                                <span>Home Dashboard</span>
+                            </a>
+                            <a href="{% url 'profile_edit' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                <span>My Profile Settings</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Cashier / Reception Role Links -->
+                    {% if request.user.user_profile.role in 'cashier,reception' %}
+                    <div>
+                        <p
+                            class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                            Reception Desk</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'patient_register' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
+                                    </path>
+                                </svg>
+                                <span>Register Patient</span>
+                            </a>
+                            <a href="{% url 'patient_list' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                                </svg>
+                                <span>Live Queue</span>
+                            </a>
+                            <a href="{% url 'secure_customer_data' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                <span>Secure Customer Data 🔒</span>
+                            </a>
+                            <a href="{% url 'doctor_responses' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                    </path>
+                                </svg>
+                                <span>Doctor Responses & Rx Cards</span>
+                            </a>
+                            <a href="{% url 'optical_receipt_list' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                                    </path>
+                                </svg>
+                                <span>Optical Receipt Vouchers</span>
+                            </a>
+                            <a href="{% url 'optical_receipt_walkin' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                <span>+ New Walk-In Receipt</span>
+                            </a>
+                            <a href="{% url 'daily_expenses' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z">
+                                    </path>
+                                </svg>
+                                <span>Daily Expenses</span>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Doctor Role Links -->
+                    {% if request.user.user_profile.role in 'doctor,admin,developer' %}
+                    <div>
+                        <p
+                            class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                            Doctor Consultation</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'doctor_patient_search' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                <span>Search Customer & Rx</span>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Admin Role Links -->
+                    {% if request.user.user_profile.role == 'admin' %}
+                    <div>
+                        <p
+                            class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                            Management</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'admin_dashboard' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                                    </path>
+                                </svg>
+                                <span>Admin Portal</span>
+                            </a>
+                            <a href="{% url 'branch_management' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                                    </path>
+                                </svg>
+                                <span>Branches</span>
+                            </a>
+                            <a href="{% url 'user_management' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                                    </path>
+                                </svg>
+                                <span>Users & Staff</span>
+                            </a>
+                            <a href="{% url 'customer_directory' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                                    </path>
+                                </svg>
+                                <span>Customers Directory</span>
+                            </a>
+                            <a href="{% url 'exchange_rate_management' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V6m0 8v2m0-10e-5a7.002 7.002 0 00-7 7h14a7.002 7.002 0 00-7-7z"></path>
+                                </svg>
+                                <span>Exchange Rate 💵</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p
+                            class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                            All Branches Data</p>
+                        <div class="space-y-1">
+                            <a href="/branch-admin/patients/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                                <span>All Patients</span>
+                            </a>
+                            <a href="/branch-admin/prescriptions/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                    </path>
+                                </svg>
+                                <span>All Prescriptions</span>
+                            </a>
+                            <a href="/branch-admin/optical-receipts/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                                    </path>
+                                </svg>
+                                <span>All Receipts</span>
+                            </a>
+                            <a href="/branch-admin/expenses/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                                <span>All Expenses</span>
+                            </a>
+                            <a href="/branch-admin/income-statement/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                <span>Income Statement</span>
+                            </a>
+                            <a href="/branch-admin/secure-customer-data/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                <span>Secure Customer Data 🔒</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    {% endif %}
+
+                    <!-- Developer Role Links -->
+                    {% if request.user.user_profile.role == 'developer' %}
+                    <div>
+                        <p
+                            class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                            Developer Controls</p>
+                        <div class="space-y-1">
+                            <a href="{% url 'developer_dashboard' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                                </svg>
+                                <span>Developer Panel</span>
+                            </a>
+                            <a href="{% url 'system_configuration' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span>System Configuration</span>
+                            </a>
+                            <a href="{% url 'exchange_rate_management' %}"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V6m0 8v2m0-10e-5a7.002 7.002 0 00-7 7h14a7.002 7.002 0 00-7-7z"></path>
+                                </svg>
+                                <span>Exchange Rate 💵</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p
+                            class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+                            All Branches Data</p>
+                        <div class="space-y-1">
+                            <a href="/branch-admin/patients/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                                <span>All Patients</span>
+                            </a>
+                            <a href="/branch-admin/prescriptions/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                    </path>
+                                </svg>
+                                <span>All Prescriptions</span>
+                            </a>
+                            <a href="/branch-admin/optical-receipts/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                                    </path>
+                                </svg>
+                                <span>All Receipts</span>
+                            </a>
+                            <a href="/branch-admin/expenses/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                                <span>All Expenses</span>
+                            </a>
+                            <a href="/branch-admin/income-statement/"
+                                class="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-gray-100 dark:hover:bg-gray-700/60 text-gray-700 dark:text-gray-200">
+                                <svg class="w-5 h-5 text-teal-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                <span>Income Statement</span>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </nav>
+            </div>
+
+            <!-- Bottom User Profile Footer in Sidebar -->
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/80 space-y-3">
+
+                <!-- Dark Mode Toggle Button -->
+                <button id="theme-toggle"
+                    class="w-full px-3 py-2 rounded-xl bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 flex items-center justify-between text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition-all shadow-sm">
+                    <span class="flex items-center gap-2">
+                        <svg id="sun-icon" class="w-4 h-4 text-amber-500 hidden dark:block" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M6.343 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                        <svg id="moon-icon" class="w-4 h-4 text-indigo-500 block dark:hidden" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                            </path>
+                        </svg>
+                        <span id="theme-text">Toggle Mode</span>
+                    </span>
+                    <span class="text-[10px] uppercase font-bold text-gray-400">Theme</span>
+                </button>
+
+                <!-- User Profile Info & Logout -->
+                <div class="flex items-center justify-between pt-1">
+                    <a href="{% url 'profile_edit' %}"
+                        class="flex items-center space-x-3 overflow-hidden group hover:opacity-80 transition-opacity">
+                        {% if request.user.user_profile.avatar %}
+                        <img src="{{ request.user.user_profile.avatar.url }}" alt="Avatar"
+                            class="w-9 h-9 rounded-xl object-cover border border-primary-500 shadow">
+                        {% else %}
+                        <div
+                            class="w-9 h-9 rounded-xl bg-primary-600 text-white font-bold flex items-center justify-center flex-shrink-0 text-sm shadow">
+                            {{ request.user.username|first|upper }}
+                        </div>
+                        {% endif %}
+                        <div class="truncate">
+                            <p
+                                class="text-xs font-bold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors truncate">
+                                {{ request.user.first_name|default:request.user.username }}
+                            </p>
+                            <span
+                                class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300">
+                                {{ request.user.user_profile.role|default:"User" }}
+                            </span>
+                        </div>
+                    </a>
+
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" title="Logout"
+                            class="p-2 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                </path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Page Content Area (Offset by sidebar width on desktop) -->
+        <div class="flex-1 md:pl-64 flex flex-col min-h-screen">
+
+            <!-- Profile Incomplete / Password Recovery Reminder Banner -->
+            {% if request.user.is_authenticated %}
+            {% if not request.user.user_profile.is_profile_complete %}
+            {% if request.resolver_match.url_name not in 'profile_edit,verify_email' %}
+            <div class="px-4 pt-4 max-w-7xl mx-auto w-full">
+                <div
+                    class="p-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 text-white shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-amber-400/30">
+                    <div class="flex items-center space-x-3">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white flex-shrink-0 shadow-inner">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm">Please Complete & Verify Your Profile Info</h4>
+                            <p class="text-xs text-amber-100 mt-0.5">
+                                Adding your verified email and phone number ensures you can easily recover your password
+                                if you ever forget it.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="{% url 'profile_edit' %}"
+                        class="px-5 py-2.5 bg-white text-amber-900 font-extrabold text-xs rounded-xl hover:bg-amber-50 transition-all shadow-md whitespace-nowrap">
+                        Complete Profile Now →
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+
+            <!-- Main Dynamic Content Block -->
+            <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6">
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- Compact Footer -->
+            <footer
+                class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-4 px-6 transition-colors duration-300">
+                <div
+                    class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 dark:text-gray-400 gap-2">
+                    <p>&copy; 2026 Dr. Bile ClinicOS. All rights reserved.</p>
+                    <p class="font-medium text-gray-400">Multi-Branch Patient Management System</p>
+                </div>
+            </footer>
+        </div>
+
+    </div>
+
+    <!-- Layout & Theme Toggle Script -->
+    <script>
+        // Sidebar Mobile Drawer Toggle
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarBackdrop.classList.toggle('hidden');
+        }
+
+        if (mobileMenuToggle && sidebar && sidebarBackdrop) {
+            mobileMenuToggle.addEventListener('click', toggleSidebar);
+            sidebarBackdrop.addEventListener('click', toggleSidebar);
+        }
+
+        // Dark/Light Mode Switcher
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        html.classList.remove('light', 'dark');
+        html.classList.add(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    </script>
+
+    <!-- Patient Call Notification System (for Cashier/Reception) -->
+    {% if request.user.is_authenticated and request.user.user_profile %}
+    <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+    <script>
+    // Only enable for cashier/reception roles
+    const userRole = "{{ request.user.user_profile.role }}";
+    if (userRole === 'cashier' || userRole === 'reception') {
+    // Set notification sound URL from config
+    {% if config.notification_sound %}
+        let notificationSoundUrl = '{{ config.notification_sound.url }}';
+    let audioContext = null;
+    let soundInterval = null;
+    let currentAudio = null;
+
+    // Initialize AudioContext on first user interaction
+    document.addEventListener('click', () => {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }, { once: true });
+
+    let lastCheckTimestamp = new Date().toISOString();
+
+    function checkPatientStatusUpdates() {
+        const url = "/reception/patient-status-updates/?last_check=" + encodeURIComponent(lastCheckTimestamp);
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                // Update timestamp for next check
+                lastCheckTimestamp = data.timestamp;
+
+                // Show notifications for newly entered patients
+                if (data.newly_entered && data.newly_entered.length > 0) {
+                    data.newly_entered.forEach(patient => {
+                        showNotification(patient);
+                    });
+
+                    // Play sound
+                    playNotificationSound();
+                }
+            })
+            .catch(error => {
+                console.error('Error checking patient status updates:', error);
+            });
+    }
+
+    function showNotification(patient) {
+        const container = document.getElementById('notification-container');
+
+        const notification = document.createElement('div');
+        notification.className = 'bg-emerald-600 text-white px-6 py-4 rounded-xl shadow-2xl transform transition-all duration-300 translate-x-full';
+        notification.innerHTML = `
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <p class="font-bold text-sm">🩺 Doctor Called Patient!</p>
+                    <p class="text-xs mt-1 opacity-90">
+                        <span class="font-semibold">Ticket #${patient.queue_number}</span> — ${patient.fullname}
+                    </p>
+                    <p class="text-xs mt-0.5 opacity-75">${patient.branch} • ${patient.time}</p>
+                </div>
+                <button onclick="dismissNotification(this)" class="flex-shrink-0 bg-white text-emerald-600 hover:bg-emerald-50 px-4 py-2 rounded-lg font-bold text-sm transition-colors">
+                    OK
+                </button>
+            </div>
+        `;
+
+        container.appendChild(notification);
+
+        // Animate in
+        setTimeout(() => {
+            notification.classList.remove('translate-x-full');
+        }, 10);
+    }
+
+    function dismissNotification(button) {
+        // Stop the repeating sound
+        stopNotificationSound();
+        
+        // Remove the notification with animation
+        const notification = button.parentElement.parentElement;
+        notification.classList.add('translate-x-full', 'opacity-0');
+        setTimeout(() => notification.remove(), 300);
+    }
+
+    function playNotificationSound() {
+        // Stop any existing sound first
+        stopNotificationSound();
+
+        // Play custom sound file from system configuration
+        if (notificationSoundUrl) {
+            try {
+                currentAudio = new Audio(notificationSoundUrl);
+                currentAudio.volume = 1.0; // Maximum volume
+                currentAudio.loop = true; // Loop the sound
+
+                currentAudio.addEventListener('error', (e) => {
+                    console.log('Audio load error:', e);
+                });
+
+                // Resume audio context if needed (for autoplay policy)
+                if (audioContext && audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+
+                currentAudio.play().then(() => {
+                    console.log('Audio playing successfully');
+                }).catch(e => {
+                    console.log('Audio play failed:', e);
+                });
+            } catch (e) {
+                console.log('Audio not supported:', e);
+            }
+        }
+    }
+
+    function stopNotificationSound() {
+        // Stop the looping audio
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+        }
+    }
+
+    // Start polling every 5 seconds
+    setInterval(checkPatientStatusUpdates, 5000);
+
+    // Initial check after page load
+    setTimeout(checkPatientStatusUpdates, 1000);
+    }
+    </script>
+    {% endif %}
+    {% endif %}
+
+    <script>
+    function showError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-red-500/10 border-red-200 text-red-800 dark:bg-red-500/20 dark:border-red-800 dark:text-red-200 mb-4 fixed top-4 right-4 z-50 max-w-sm';
+        errorDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">error</span>
+                <p class="text-sm font-medium">${message}</p>
+            </div>
+        `;
+        
+        document.body.appendChild(errorDiv);
+        
+        setTimeout(() => {
+            errorDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+            setTimeout(() => errorDiv.remove(), 300);
+        }, 3000);
+    }
+
+    function showSuccess(message) {
+        const successDiv = document.createElement('div');
+        successDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-emerald-500/10 border-emerald-200 text-emerald-800 dark:bg-emerald-500/20 dark:border-emerald-800 dark:text-emerald-200 mb-4 fixed top-4 right-4 z-50 max-w-sm';
+        successDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">check_circle</span>
+                <p class="text-sm font-medium">${message}</p>
+            </div>
+        `;
+        
+        document.body.appendChild(successDiv);
+        
+        setTimeout(() => {
+            successDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+            setTimeout(() => successDiv.remove(), 300);
+        }, 3000);
+    }
+
+    function showInfo(message) {
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-blue-500/10 border-blue-200 text-blue-800 dark:bg-blue-500/20 dark:border-blue-800 dark:text-blue-200 mb-4 fixed top-4 right-4 z-50 max-w-sm';
+        infoDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">info</span>
+                <p class="text-sm font-medium">${message}</p>
+            </div>
+        `;
+        
+        document.body.appendChild(infoDiv);
+        
+        setTimeout(() => {
+            infoDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+            setTimeout(() => infoDiv.remove(), 300);
+        }, 3000);
+    }
+
+    function showWarning(message) {
+        const warningDiv = document.createElement('div');
+        warningDiv.className = 'message-enter glass rounded-xl p-4 shadow-lg border bg-amber-500/10 border-amber-200 text-amber-800 dark:bg-amber-500/20 dark:border-amber-800 dark:text-amber-200 mb-4 fixed top-4 right-4 z-50 max-w-sm';
+        warningDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-lg">warning</span>
+                <p class="text-sm font-medium">${message}</p>
+            </div>
+        `;
+        
+        document.body.appendChild(warningDiv);
+        
+        setTimeout(() => {
+            warningDiv.style.animation = 'slideUp 0.3s ease-out reverse';
+            setTimeout(() => warningDiv.remove(), 300);
+        }, 3000);
+    }
+
+    // Display Django messages as JavaScript popups
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    showError('{{ message|escapejs }}');
+                {% elif message.tags == 'success' %}
+                    showSuccess('{{ message|escapejs }}');
+                {% elif message.tags == 'warning' %}
+                    showWarning('{{ message|escapejs }}');
+                {% else %}
+                    showInfo('{{ message|escapejs }}');
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    });
+    </script>
+</body>
+
+</html>

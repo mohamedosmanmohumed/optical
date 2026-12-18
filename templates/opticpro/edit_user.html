@@ -1,0 +1,86 @@
+{% extends 'opticpro/base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Page Header -->
+    <div class="mb-8 flex items-center justify-between">
+        <div class="flex items-center">
+            <a href="{% url 'user_management' %}" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white mr-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+            </a>
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white">Edit User Role & Branch</h1>
+                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Update system privileges and branch assignments for {{ target_profile.user.username }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-8">
+        <form method="post" action="{% url 'edit_user' target_profile.user.id %}" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- User Summary Bar -->
+            <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-700/50 flex items-center space-x-4 border border-gray-200 dark:border-gray-600">
+                <div class="w-12 h-12 rounded-2xl bg-primary-600 text-white font-bold text-lg flex items-center justify-center shadow">
+                    {{ target_profile.user.username|first|upper }}
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 dark:text-white text-base">
+                        {{ target_profile.user.get_full_name|default:target_profile.user.username }}
+                    </h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">@{{ target_profile.user.username }} • {{ target_profile.user.email|default:"No email registered" }}</p>
+                </div>
+            </div>
+
+            <!-- Role Selection -->
+            <div>
+                <label for="role" class="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-2">Select User Role</label>
+                <select id="role" name="role" required class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-primary-500">
+                    {% for role_code, role_name in roles %}
+                        <option value="{{ role_code }}" {% if target_profile.role == role_code %}selected{% endif %}>
+                            {{ role_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Branch Assignment -->
+            <div>
+                <label for="branch" class="block text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-2">Assigned Primary Branch</label>
+                <select id="branch" name="branch" class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white text-sm font-semibold focus:ring-2 focus:ring-primary-500">
+                    <option value="">No Branch Assigned (Unrestricted / Admin)</option>
+                    {% for branch in branches %}
+                        <option value="{{ branch.id }}" {% if target_profile.branch and target_profile.branch.id == branch.id %}selected{% endif %}>
+                            {{ branch.name }} ({{ branch.location }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Works All Branches Toggle -->
+            <div class="flex items-center space-x-3 p-4 bg-gray-50 dark:bg-gray-700/40 rounded-2xl border border-gray-200 dark:border-gray-600">
+                <input type="checkbox" id="works_all_branches" name="works_all_branches" {% if target_profile.works_all_branches %}checked{% endif %} class="w-5 h-5 text-primary-600 rounded border-gray-300 focus:ring-primary-500">
+                <label for="works_all_branches" class="text-xs font-bold text-gray-700 dark:text-gray-300">
+                    Allow staff member to access all branches
+                </label>
+            </div>
+
+            <!-- Actions -->
+            <div class="pt-4 flex justify-end space-x-3 border-t border-gray-100 dark:border-gray-700">
+                <a href="{% url 'user_management' %}" class="px-5 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 text-sm font-bold rounded-xl transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-primary-500/25 transition-all">
+                    Update User Role & Branch
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}

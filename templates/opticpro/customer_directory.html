@@ -1,0 +1,208 @@
+{% extends 'opticpro/base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+                <span>Customer Directory</span>
+            </h1>
+            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                View registered customers with their full name and phone number.
+            </p>
+        </div>
+        <a href="{% url 'admin_patient_list' %}" class="inline-flex items-center px-4 py-2.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold transition-colors">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Back to All Patients
+        </a>
+    </div>
+
+    <!-- Date Filter -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-xl">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-4">Filter by Registration Date</h3>
+        <form method="get" action="{% url 'customer_directory' %}" class="space-y-4">
+            <div class="flex items-center gap-6">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="filter_type" value="all" {% if not start_date and not end_date %}checked{% endif %} onchange="toggleDateFilter()" class="w-4 h-4 text-primary-600 focus:ring-primary-500">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">All Time</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="filter_type" value="custom" {% if start_date or end_date %}checked{% endif %} onchange="toggleDateFilter()" class="w-4 h-4 text-primary-600 focus:ring-primary-500">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Custom Range</span>
+                </label>
+            </div>
+            
+            <div id="custom-date-range" class="flex items-center gap-4 {% if not start_date and not end_date %}hidden{% endif %}">
+                <div class="flex-1 max-w-xs">
+                    <label for="start_date" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ start_date }}" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div class="flex-1 max-w-xs">
+                    <label for="end_date" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">End Date</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ end_date }}" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-primary-500">
+                </div>
+            </div>
+            
+            <div class="flex items-end space-x-2">
+                <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl text-sm transition-colors shadow">
+                    Apply Filter
+                </button>
+                <a href="{% url 'customer_directory' %}" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-xl text-sm transition-colors">
+                    Reset
+                </a>
+                {% if start_date or end_date %}
+                <a href="{% url 'export_customers_excel' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-colors shadow flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Export CSV
+                </a>
+                {% else %}
+                <a href="{% url 'export_customers_excel' %}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition-colors shadow flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Export All CSV
+                </a>
+                {% endif %}
+                <button type="button" onclick="showSMSModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm transition-colors shadow flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                    </svg>
+                    Send SMS
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+    function toggleDateFilter() {
+        const filterType = document.querySelector('input[name="filter_type"]:checked').value;
+        const customRange = document.getElementById('custom-date-range');
+        if (filterType === 'custom') {
+            customRange.classList.remove('hidden');
+        } else {
+            customRange.classList.add('hidden');
+        }
+    }
+
+    function showSMSModal() {
+        const modal = document.getElementById('sms-modal');
+        modal.classList.remove('hidden');
+    }
+
+    function hideSMSModal() {
+        const modal = document.getElementById('sms-modal');
+        modal.classList.add('hidden');
+    }
+    </script>
+
+    <!-- SMS Modal -->
+    <div id="sms-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Send SMS to Customers</h3>
+                    <button onclick="hideSMSModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <form method="post" action="{% url 'send_sms_to_customers' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="start_date" value="{{ start_date }}">
+                    <input type="hidden" name="end_date" value="{{ end_date }}">
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
+                        <textarea name="message" rows="4" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-primary-500" placeholder="Enter your message here..."></textarea>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">This message will be sent to all filtered customers with phone numbers.</p>
+                    </div>
+                    
+                    <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                        <p class="text-sm text-blue-800 dark:text-blue-300">
+                            <strong>Recipients:</strong> {{ patients|length }} customer{% if patients|length != 1 %}s{% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="hideSMSModal()" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-semibold rounded-xl text-sm transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm transition-colors shadow">
+                            Send SMS
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 rounded-full bg-primary-500"></div>
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white">Registered Customers</h2>
+            </div>
+            <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900/40 text-primary-800 dark:text-primary-300 text-xs font-bold rounded-full">
+                {{ patients|length }} Customer{% if patients|length != 1 %}s{% endif %}
+            </span>
+        </div>
+
+        {% if patients %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-gray-200 dark:border-gray-700 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 bg-gray-50/80 dark:bg-gray-900/50">
+                        <th class="py-4 px-6">Full Name</th>
+                        <th class="py-4 px-6">Phone Number</th>
+                        <th class="py-4 px-6">Gender</th>
+                        <th class="py-4 px-6">Registered Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                    {% for patient in patients %}
+                    <tr class="hover:bg-gray-50/60 dark:hover:bg-gray-700/50 transition-colors">
+                        <td class="py-4 px-6 font-bold text-gray-900 dark:text-white">
+                            {{ patient.fullname }}
+                        </td>
+                        <td class="py-4 px-6 text-gray-600 dark:text-gray-300">
+                            {{ patient.phone|default:"—" }}
+                        </td>
+                        <td class="py-4 px-6">
+                            {% if patient.gender == 'female' %}
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-100 dark:bg-pink-900/40 text-pink-700 dark:text-pink-300">
+                                    Female
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+                                    Male
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-6 text-gray-500 dark:text-gray-400">
+                            {{ patient.date|date:"M d, Y" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="py-12 text-center text-gray-500 dark:text-gray-400">
+            <svg class="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <p class="font-medium text-base">No customers found for the selected date.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

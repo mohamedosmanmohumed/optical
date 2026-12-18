@@ -1,0 +1,361 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Patient & Prescription Search — Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-8">
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-6 rounded-3xl border border-gray-100 dark:border-gray-700/60 shadow-xl">
+        <div class="flex items-center space-x-4">
+            <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg shadow-emerald-500/25 flex-shrink-0">
+                🔍
+            </div>
+            <div>
+                <div class="flex items-center gap-3">
+                    <h1 class="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight">Customer & Prescription Search</h1>
+                    <span class="px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-black rounded-full uppercase tracking-wider border border-emerald-300 dark:border-emerald-800">
+                        Doctor Records
+                    </span>
+                </div>
+                <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mt-1">
+                    Search customer records, review past doctor prescriptions, and inspect clinical remarks & findings.
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+            <a href="{% url 'doctor_dashboard' %}" class="px-5 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold rounded-2xl text-xs transition-all shadow-sm flex items-center gap-2">
+                ← Back to Doctor Desk
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <!-- Total Matches -->
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-md flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Filtered Customers</p>
+                <h3 class="text-3xl font-black text-gray-900 dark:text-white mt-1">{{ total_patients_count }}</h3>
+            </div>
+            <div class="w-12 h-12 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-2xl flex items-center justify-center text-xl font-bold">
+                👥
+            </div>
+        </div>
+
+        <!-- Prescriptions Found -->
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-md flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Prescriptions Issued</p>
+                <h3 class="text-3xl font-black text-purple-600 dark:text-purple-400 mt-1">{{ prescriptions_count }}</h3>
+            </div>
+            <div class="w-12 h-12 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center text-xl font-bold">
+                📄
+            </div>
+        </div>
+
+        <!-- Critical Remarks Found -->
+        <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700 shadow-md flex items-center justify-between">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Clinical Remarks / Notes</p>
+                <h3 class="text-3xl font-black text-rose-600 dark:text-rose-400 mt-1">{{ critical_remarks_count }}</h3>
+            </div>
+            <div class="w-12 h-12 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center text-xl font-bold">
+                ⚠️
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-xl space-y-4">
+        <h2 class="text-sm font-black uppercase tracking-wider text-gray-700 dark:text-gray-300 flex items-center gap-2">
+            <span>Filter & Search Customers</span>
+        </h2>
+
+        <form method="GET" action="{% url 'doctor_patient_search' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            
+            <!-- Query Search Input -->
+            <div class="lg:col-span-2">
+                <label for="q" class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1">
+                    Customer Name, Phone or Remarks
+                </label>
+                <div class="relative">
+                    <input type="text" id="q" name="q" value="{{ query }}" placeholder="Search name, phone or medical notes..."
+                        class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Prescription & Critical Filter -->
+            <div>
+                <label for="rx_filter" class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1">
+                    Prescription & Remarks
+                </label>
+                <select id="rx_filter" name="rx_filter" class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <option value="all" {% if rx_filter == 'all' %}selected{% endif %}>All Customers</option>
+                    <option value="rx_only" {% if rx_filter == 'rx_only' %}selected{% endif %}>Prescriptions Only</option>
+                    <option value="critical_only" {% if rx_filter == 'critical_only' %}selected{% endif %}>With Remarks / Notes Only</option>
+                </select>
+            </div>
+
+            <!-- Date Filter -->
+            <div>
+                <label for="date" class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1">
+                    Specific Date
+                </label>
+                <input type="date" id="date" name="date" value="{{ selected_date }}"
+                    class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+
+            <!-- Branch Filter (if applicable) -->
+            {% if user_profile.works_all_branches or user_profile.role == 'admin' or user_profile.role == 'developer' %}
+            <div>
+                <label for="branch_id" class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1">
+                    Branch
+                </label>
+                <select id="branch_id" name="branch_id" class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-2xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <option value="">All Branches</option>
+                    {% for b in branches %}
+                    <option value="{{ b.id }}" {% if selected_branch_id == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="flex items-end space-x-2 {% if not user_profile.works_all_branches and user_profile.role != 'admin' and user_profile.role != 'developer' %}lg:col-span-1{% endif %}">
+                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+                    Search
+                </button>
+                {% if query or rx_filter != 'all' or selected_branch_id or selected_date %}
+                <a href="{% url 'doctor_patient_search' %}" class="px-4 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold rounded-2xl text-xs hover:bg-gray-300 dark:hover:bg-gray-600 transition-all">
+                    Reset
+                </a>
+                {% endif %}
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Patients & Prescriptions List -->
+    <div class="space-y-6">
+        
+        {% if patients %}
+            <div class="grid grid-cols-1 gap-6">
+                {% for patient in patients %}
+                <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700/80 p-6 shadow-lg hover:shadow-xl transition-shadow space-y-5">
+                    
+                    <!-- Patient Main Banner -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-700">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 text-white font-black text-lg flex items-center justify-center flex-shrink-0 shadow-md">
+                                {{ patient.fullname|first|upper }}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    <h3 class="text-xl font-black text-gray-900 dark:text-white">{{ patient.fullname }}</h3>
+                                    {% if patient.is_walkin %}
+                                        <span class="px-2.5 py-0.5 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs font-extrabold rounded-full border border-purple-200 dark:border-purple-800">
+                                            🚶 Walk-in Customer
+                                        </span>
+                                    {% else %}
+                                        <span class="px-2.5 py-0.5 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold rounded-full border border-emerald-200 dark:border-emerald-800">
+                                            Queue #{{ patient.queue_number }}
+                                        </span>
+                                    {% endif %}
+                                    <span class="px-2.5 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs font-bold rounded-full">
+                                        📅 {{ patient.date|date:"d M Y" }}
+                                    </span>
+                                </div>
+                                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1">
+                                    📞 Phone: <span class="text-gray-900 dark:text-white font-bold">{{ patient.phone|default:"N/A" }}</span>
+                                    • Age: <span class="text-gray-900 dark:text-white font-bold">{{ patient.age|default:"N/A" }} yrs</span>
+                                    • Branch: <span class="text-primary-600 dark:text-primary-400 font-bold">{{ patient.branch.name|default:"Main Branch" }}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Status Badge -->
+                        <div class="text-right flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                            {% if patient.prescription %}
+                                <span class="px-3 py-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-black rounded-xl border border-emerald-300 dark:border-emerald-800">
+                                    ✓ Prescription Registered
+                                </span>
+                            {% else %}
+                                <span class="px-3 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-black rounded-xl border border-amber-300 dark:border-amber-800">
+                                    ⏳ No Prescription Registered
+                                </span>
+                            {% endif %}
+                            <span class="text-[11px] text-gray-400 font-semibold">
+                                Registered: {{ patient.created_at|date:"h:i A" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- CRITICAL REMARKS & DOCTOR NOTES CALLOUT BOX (PROMINENT HIGHLIGHT) -->
+                    {% if patient.prescription and patient.prescription.clinical_notes %}
+                        <div class="relative overflow-hidden rounded-2xl p-5 border shadow-md {% if patient.prescription.is_critical %}bg-gradient-to-br from-rose-500/10 via-amber-500/10 to-rose-500/5 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200{% else %}bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-amber-500/5 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200{% endif %}">
+                            
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0 shadow-inner {% if patient.prescription.is_critical %}bg-rose-500 text-white{% else %}bg-amber-500 text-white{% endif %}">
+                                    {% if patient.prescription.is_critical %}🚨{% else %}⚠️{% endif %}
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h4 class="text-xs font-black uppercase tracking-wider {% if patient.prescription.is_critical %}text-rose-700 dark:text-rose-300{% else %}text-amber-800 dark:text-amber-300{% endif %} flex items-center gap-2">
+                                            <span>{% if patient.prescription.is_critical %}CRITICAL CLINICAL REMARKS & FINDINGS{% else %}DOCTOR CLINICAL REMARKS & NOTES{% endif %}</span>
+                                        </h4>
+                                        <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full {% if patient.prescription.is_critical %}bg-rose-200 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200{% else %}bg-amber-200 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200{% endif %}">
+                                            Doctor Finding
+                                        </span>
+                                    </div>
+                                    <p class="text-sm font-semibold leading-relaxed whitespace-pre-line text-gray-900 dark:text-white mt-1">
+                                        {{ patient.prescription.clinical_notes }}
+                                    </p>
+                                    <div class="mt-2 text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                                        Attending Optometrist: <span class="text-gray-800 dark:text-gray-200">Dr. {% if patient.prescription.doctor %}{{ patient.prescription.doctor.get_full_name|default:patient.prescription.doctor.username }}{% else %}Optometrist{% endif %}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if patient.prescription %}
+                        <!-- Refraction Parameters & Lenses Section -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                            
+                            <!-- Refraction Data Table (2 cols) -->
+                            <div class="lg:col-span-2 bg-gray-50 dark:bg-gray-900/50 rounded-2xl p-4 border border-gray-200 dark:border-gray-700/80 space-y-3">
+                                <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 pb-2">
+                                    <h4 class="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-gray-300">Refraction Parameters</h4>
+                                    <span class="text-[11px] text-gray-400 font-semibold">OD (Right) / OS (Left)</span>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-center text-xs border-collapse">
+                                        <thead>
+                                            <tr class="bg-gray-200/70 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold">
+                                                <th class="py-2 px-2 text-left">Vision</th>
+                                                <th class="py-2 px-2 text-primary-600 dark:text-primary-400">OD SPH</th>
+                                                <th class="py-2 px-2 text-primary-600 dark:text-primary-400">OD CYL</th>
+                                                <th class="py-2 px-2 text-primary-600 dark:text-primary-400">OD AXIS</th>
+                                                <th class="py-2 px-2 text-emerald-600 dark:text-emerald-400">OS SPH</th>
+                                                <th class="py-2 px-2 text-emerald-600 dark:text-emerald-400">OS CYL</th>
+                                                <th class="py-2 px-2 text-emerald-600 dark:text-emerald-400">OS AXIS</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 font-semibold text-gray-900 dark:text-gray-100">
+                                            <tr>
+                                                <td class="py-2 px-2 text-left font-bold text-gray-500">Distance (D.V)</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.od_dv_sph|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.od_dv_cyl|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.od_dv_axis|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.os_dv_sph|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.os_dv_cyl|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.os_dv_axis|default:"-" }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="py-2 px-2 text-left font-bold text-gray-500">Near (N.V)</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.od_nv_sph|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.od_nv_cyl|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.od_nv_axis|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.os_nv_sph|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.os_nv_cyl|default:"-" }}</td>
+                                                <td class="py-2 px-2">{{ patient.prescription.os_nv_axis|default:"-" }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="flex items-center justify-between text-xs font-bold text-gray-600 dark:text-gray-300 pt-2 border-t border-gray-200 dark:border-gray-700">
+                                    <span>IPD Distance: <strong class="text-gray-900 dark:text-white">{{ patient.prescription.ipd_distance|default:"-" }}</strong></span>
+                                    {% if patient.prescription.ipd_near %}<span>IPD Near: <strong class="text-gray-900 dark:text-white">{{ patient.prescription.ipd_near }}</strong></span>{% endif %}
+                                    {% if patient.prescription.add_power %}<span>ADD Power: <strong class="text-gray-900 dark:text-white">{{ patient.prescription.add_power }}</strong></span>{% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Advised Lenses (1 col) -->
+                            <div class="bg-purple-50/50 dark:bg-purple-950/20 rounded-2xl p-4 border border-purple-100 dark:border-purple-900/40 space-y-3">
+                                <h4 class="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 border-b border-purple-200 dark:border-purple-800 pb-2">
+                                    Advised Lenses & Specifications
+                                </h4>
+
+                                {% if patient.prescription.active_lenses %}
+                                    <div class="flex flex-wrap gap-1.5">
+                                        {% for lens in patient.prescription.active_lenses %}
+                                            <span class="px-3 py-1 bg-white dark:bg-gray-800 border border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200 text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm">
+                                                <span class="text-emerald-500">✓</span>
+                                                <span>{{ lens }}</span>
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p class="text-xs text-gray-400 italic py-2">No specific lens types checked in prescription.</p>
+                                {% endif %}
+
+                                {% if patient.prescription.od_auto_refract or patient.prescription.os_auto_refract %}
+                                    <div class="pt-2 border-t border-purple-200 dark:border-purple-900/40 text-xs space-y-1">
+                                        <p class="text-[10px] font-bold text-gray-500 uppercase">Auto Refraction Readings:</p>
+                                        {% if patient.prescription.od_auto_refract %}<p class="font-mono text-gray-800 dark:text-gray-200">OD: {{ patient.prescription.od_auto_refract }}</p>{% endif %}
+                                        {% if patient.prescription.os_auto_refract %}<p class="font-mono text-gray-800 dark:text-gray-200">OS: {{ patient.prescription.os_auto_refract }}</p>{% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                        </div>
+                    {% endif %}
+
+                    <!-- Doctor Quick Actions Bar -->
+                    <div class="pt-4 border-t border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="text-xs text-gray-500 dark:text-gray-400 font-semibold">
+                            {% if patient.prescription %}
+                                Prescription updated on {{ patient.prescription.updated_at|date:"d M Y, h:i A" }}
+                            {% else %}
+                                Patient added to system on {{ patient.created_at|date:"d M Y" }}
+                            {% endif %}
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <a href="{% url 'write_prescription' patient.id %}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-1.5">
+                                ✍️ Write / Edit Prescription
+                            </a>
+                            
+                            {% if patient.prescription %}
+                                <a href="{% url 'view_staff_prescription' patient.id %}" target="_blank" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-1.5">
+                                    📄 Print / View Staff Card
+                                </a>
+                            {% endif %}
+
+                            {% if patient.optical_receipt %}
+                                <a href="{% url 'optical_receipt' patient.id %}" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-1.5">
+                                    🧾 View Optical Receipt
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 p-12 text-center space-y-4 shadow-lg">
+                <div class="w-20 h-20 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 rounded-3xl flex items-center justify-center mx-auto text-3xl">
+                    🔍
+                </div>
+                <h3 class="text-xl font-black text-gray-900 dark:text-white">No Matching Customer Records</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+                    We couldn't find any patient or customer matching your search criteria. Try searching with a different name, phone number, or clearing filters.
+                </p>
+                <a href="{% url 'doctor_patient_search' %}" class="inline-flex items-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs shadow-md transition-all">
+                    Reset All Filters
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

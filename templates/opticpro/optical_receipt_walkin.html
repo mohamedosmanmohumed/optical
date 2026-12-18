@@ -1,0 +1,502 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}New Walk-In Optical Receipt — ClinicOS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Top Action Header -->
+    <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div>
+            <div class="flex items-center space-x-3">
+                <div
+                    class="p-2.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+                        New Walk-In Optical Receipt
+                    </h1>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Issue a receipt for walk-in customers — frame purchase, services, or lenses (if they brought an
+                        external Rx slip).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <a href="{% url 'optical_receipt_list' %}"
+                class="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs hover:bg-gray-200 transition-all flex items-center gap-2">
+                ← Back to Receipt List
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Creation Form -->
+    <form method="POST" action="{% url 'optical_receipt_walkin' %}"
+        class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-6">
+        {% csrf_token %}
+
+        <!-- Section 1: Customer Details -->
+        <div class="space-y-4 pb-6 border-b border-gray-100 dark:border-gray-700">
+            <h2 class="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+                <span>👤 Customer Information</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Phone -->
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        Phone Number
+                    </label>
+                    <input type="text" name="phone" placeholder="063-XXXXXXX" autocomplete="off"
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <!-- Full Name -->
+                <div class="sm:col-span-2">
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        Customer Full Name <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" name="fullname" required placeholder="e.g., Mohamed Abdi Hassan" autocomplete="off"
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <div class="sm:col-span-3 -mt-2">
+                    {% include 'opticpro/patient_autofill_partial.html' %}
+                </div>
+
+                <!-- Gender -->
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        Gender *
+                    </label>
+                    <select name="gender" required
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                        <option value="male" selected>Male </option>
+                        <option value="female">Female </option>
+                    </select>
+                </div>
+
+                <!-- Age -->
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        Age
+                    </label>
+                    <input type="number" name="age" placeholder="e.g., 34"
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <!-- Location / Address -->
+                <div class="sm:col-span-2">
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        Location / Address
+                    </label>
+                    <input type="text" name="address" maxlength="255" placeholder="e.g. Jigjiga Yar, Hargeisa"
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <!-- Branch -->
+                <div class="sm:col-span-2">
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        Clinic Branch
+                    </label>
+                    {% if branch_readonly %}
+                    <input type="text" name="branch" value="{{ default_branch.name }} ({{ default_branch.location }})"
+                        readonly
+                        class="w-full px-4 py-2.5 bg-gray-100 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white cursor-not-allowed">
+                    <input type="hidden" name="branch" value="{{ default_branch.id }}">
+                    {% else %}
+                    <select name="branch"
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                        {% for b in branches %}
+                        <option value="{{ b.id }}" {% if default_branch and b.id == default_branch.id %}selected{% endif %}>
+                            📍 {{ b.name }} ({{ b.location }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Order Specifications & Financials -->
+        <div class="space-y-4 pb-6 border-b border-gray-100 dark:border-gray-700">
+            <h2 class="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+                <span>👓 Order & Financial Details</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Frame / Product -->
+                <div class="sm:col-span-2">
+                    <label id="frame_label"
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        🛍️ Frame / Product Name
+                    </label>
+                    <input type="text" name="lens_type_summary" id="id_lens_type_summary"
+                        placeholder="e.g., Ray-Ban Black, Titanium Frame, Sunglasses..."
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    <p id="frame_hint" class="text-[11px] text-gray-400 mt-1">Enter the frame or product the customer is
+                        purchasing.</p>
+                </div>
+
+                <!-- Item Price (Main Product Price) -->
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        👁️ Item Price (Qimaha Shayga)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-gray-400 font-bold">$</span>
+                        <input type="number" step="0.01" id="id_item_price" name="item_price" value="0.00"
+                            oninput="calculateTotal()"
+                            class="w-full pl-8 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-black text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+                    <p id="walkin_item_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">≈ 0.00 SLSH</p>
+                </div>
+
+                <!-- Service Items Section -->
+                <div class="sm:col-span-2 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label
+                            class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+                            📋 Service Items
+                        </label>
+                        <button type="button" onclick="addServiceItem()"
+                            class="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs font-bold rounded-lg hover:bg-purple-200 transition-colors">
+                            + Add Service
+                        </button>
+                    </div>
+
+                    <div id="service_items_container" class="space-y-2">
+                        <!-- Service items will be added here dynamically -->
+                    </div>
+                </div>
+
+                <!-- Total Price (Auto-calculated) -->
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        💰 Total Price (Item + Services)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-gray-400 font-bold">$</span>
+                        <input type="number" step="0.01" id="id_total_price" name="total_price" value="0.00" readonly
+                            class="w-full pl-8 pr-4 py-2.5 bg-gray-100 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-black text-purple-600 dark:text-purple-400 cursor-not-allowed outline-none">
+                    </div>
+                    <p id="walkin_total_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">≈ 0.00
+                        SLSH</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">1 USD = {{ display_exchange_rate|floatformat:2 }} SLSH
+                        (locked when this receipt is saved)</p>
+                </div>
+
+                <!-- Amount Paid -->
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        👓 Inta uBixiyay (Amount Paid / Deposit)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-gray-400 font-bold">$</span>
+                        <input type="number" step="0.01" id="id_amount_paid" name="amount_paid" value="0.00"
+                            oninput="calculateTotal()"
+                            class="w-full pl-8 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-black text-emerald-600 dark:text-emerald-400 focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+                    <p id="walkin_paid_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">≈ 0.00 SLSH</p>
+                </div>
+
+                <!-- Balance Display -->
+                <div
+                    class="sm:col-span-2 bg-gray-50 dark:bg-gray-900/50 p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Baaqiga
+                        Hadhay (Balance Due):</span>
+                    <div class="text-right">
+                        <span id="walkin_balance_display"
+                            class="text-lg font-black text-rose-600 dark:text-rose-400">$0.00</span>
+                        <p id="walkin_balance_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">≈ 0.00 SLSH</p>
+                    </div>
+                </div>
+
+                <!-- Ready Date/Time -->
+                <div>
+                    <label id="ready_time_label"
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        📦 Pickup / Ready Date (Optional)
+                    </label>
+                    <input type="text" name="ready_time" id="id_ready_time" placeholder="e.g., Today / Tomorrow 4:00 PM"
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <!-- Salesperson Name -->
+                <div>
+                    <label
+                        class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        ✏️ Magaca Qofka iibiyay (Salesperson Name)
+                    </label>
+                    <input type="text" name="salesperson_name"
+                        value="{{ request.user.get_full_name|default:request.user.username }}"
+                        class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Optional External Prescription (only if lenses are needed) -->
+        <details id="external_rx_section"
+            class="group border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
+            <summary
+                class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/40 cursor-pointer text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+                <span>📋 External Prescription Data (Only if customer needs lenses made)</span>
+                <span class="text-purple-600 font-bold transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            <div class="p-4 space-y-4 bg-white dark:bg-gray-800">
+                <div id="rx_order_notice"
+                    class="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3 text-xs text-emerald-800 dark:text-emerald-300">
+                    <strong>Frame / Services only:</strong> Leave this section empty if the customer is only buying a
+                    frame or services (no lens fabrication needed).
+                </div>
+                <p class="text-xs text-gray-500">Fill in the Rx values only when the customer brought a prescription
+                    slip and wants lenses made for their frame.</p>
+
+                <!-- 1. Distance Vision (D.V) -->
+                <div>
+                    <h4 class="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">
+                        Distance Vision (D.V)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Right Eye (OD - DV) -->
+                        <div
+                            class="space-y-1.5 bg-purple-50/50 dark:bg-purple-900/10 p-3 rounded-xl border border-purple-100 dark:border-purple-900/30">
+                            <div class="text-xs font-black text-purple-900 dark:text-purple-300">Right Eye (OD / Re) -
+                                Distance</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" name="od_dv_sph" data-rx-field placeholder="SPH"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="od_dv_cyl" data-rx-field placeholder="CYL"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="od_dv_axis" data-rx-field placeholder="AXIS"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <!-- Left Eye (OS - DV) -->
+                        <div
+                            class="space-y-1.5 bg-slate-50/50 dark:bg-slate-900/10 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs font-black text-slate-900 dark:text-slate-300">Left Eye (OS / Le) -
+                                Distance</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" name="os_dv_sph" data-rx-field placeholder="SPH"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="os_dv_cyl" data-rx-field placeholder="CYL"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="os_dv_axis" data-rx-field placeholder="AXIS"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Near Vision (N.V / Reading) -->
+                <div>
+                    <h4 class="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Near
+                        Vision (N.V / Reading)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Right Eye (OD - NV) -->
+                        <div
+                            class="space-y-1.5 bg-purple-50/50 dark:bg-purple-900/10 p-3 rounded-xl border border-purple-100 dark:border-purple-900/30">
+                            <div class="text-xs font-black text-purple-900 dark:text-purple-300">Right Eye (OD / Re) -
+                                Near</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" name="od_nv_sph" data-rx-field placeholder="SPH"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="od_nv_cyl" data-rx-field placeholder="CYL"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="od_nv_axis" data-rx-field placeholder="AXIS"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <!-- Left Eye (OS - NV) -->
+                        <div
+                            class="space-y-1.5 bg-slate-50/50 dark:bg-slate-900/10 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs font-black text-slate-900 dark:text-slate-300">Left Eye (OS / Le) - Near
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <input type="text" name="os_nv_sph" data-rx-field placeholder="SPH"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="os_nv_cyl" data-rx-field placeholder="CYL"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                                <input type="text" name="os_nv_axis" data-rx-field placeholder="AXIS"
+                                    oninput="updateOrderTypeUI()"
+                                    class="rx-field px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Additional Parameters (ADD / IPD) -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">ADD Power</label>
+                        <input type="text" name="add_power" data-rx-field placeholder="e.g. +2.00"
+                            oninput="updateOrderTypeUI()"
+                            class="rx-field w-full px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">IPD (Pupillary
+                            Distance)</label>
+                        <input type="text" name="ipd_distance" data-rx-field placeholder="e.g. 64mm"
+                            oninput="updateOrderTypeUI()"
+                            class="rx-field w-full px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold">
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- Submit Button -->
+        <div class="pt-4">
+            <button type="submit"
+                class="w-full py-4 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-xl text-base transition-all shadow-lg shadow-purple-500/25 flex items-center justify-center gap-2">
+                <span>⚡ Create & Print Walk-In A5 Voucher</span>
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    const walkinExchangeRate = parseFloat('{{ display_exchange_rate|default:1 }}') || 1;
+
+    function formatSlsh(amountUsd) {
+        const slsh = (parseFloat(amountUsd) || 0) * walkinExchangeRate;
+        return slsh.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SLSH';
+    }
+    let serviceItemCount = 0;
+
+    function addServiceItem() {
+        serviceItemCount++;
+        const container = document.getElementById('service_items_container');
+        const serviceItemDiv = document.createElement('div');
+        serviceItemDiv.className = 'grid grid-cols-12 gap-2 items-center service-item';
+        serviceItemDiv.id = `service_item_${serviceItemCount}`;
+        serviceItemDiv.innerHTML = `
+        <div class="col-span-7">
+            <input type="text" name="service_name_${serviceItemCount}" placeholder="Service name (e.g., Eye Exam, Frame)" 
+                class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+        </div>
+        <div class="col-span-4 relative">
+            <span class="absolute left-3 top-2 text-gray-400 font-bold text-sm">$</span>
+            <input type="number" step="0.01" name="service_price_${serviceItemCount}" placeholder="0.00" oninput="calculateTotal()"
+                class="w-full pl-7 pr-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-black text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+        </div>
+        <div class="col-span-1">
+            <button type="button" onclick="removeServiceItem(${serviceItemCount})" class="w-full py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-200 transition-colors">
+                ✕
+            </button>
+        </div>
+    `;
+        container.appendChild(serviceItemDiv);
+    }
+
+    function removeServiceItem(id) {
+        const item = document.getElementById(`service_item_${id}`);
+        if (item) {
+            item.remove();
+            calculateTotal();
+        }
+    }
+
+    function calculateTotal() {
+        const itemPrice = parseFloat(document.getElementById('id_item_price')?.value) || 0;
+
+        let serviceSum = 0;
+        const serviceInputs = document.querySelectorAll('input[name^="service_price_"]');
+        serviceInputs.forEach(input => {
+            const val = parseFloat(input.value);
+            if (!isNaN(val) && val > 0) {
+                serviceSum += val;
+            }
+        });
+
+        const totalPrice = itemPrice + serviceSum;
+        const amountPaid = parseFloat(document.getElementById('id_amount_paid')?.value) || 0;
+        const balance = Math.max(0, totalPrice - amountPaid);
+
+        const totalPriceInput = document.getElementById('id_total_price');
+        if (totalPriceInput) totalPriceInput.value = totalPrice.toFixed(2);
+
+        const balanceDisplay = document.getElementById('walkin_balance_display');
+        if (balanceDisplay) balanceDisplay.innerText = '$' + balance.toFixed(2);
+
+        const walkinItemSlsh = document.getElementById('walkin_item_slsh');
+        if (walkinItemSlsh) walkinItemSlsh.innerText = '≈ ' + formatSlsh(itemPrice);
+
+        const walkinTotalSlsh = document.getElementById('walkin_total_slsh');
+        if (walkinTotalSlsh) walkinTotalSlsh.innerText = '≈ ' + formatSlsh(totalPrice);
+
+        const walkinPaidSlsh = document.getElementById('walkin_paid_slsh');
+        if (walkinPaidSlsh) walkinPaidSlsh.innerText = '≈ ' + formatSlsh(amountPaid);
+
+        const walkinBalanceSlsh = document.getElementById('walkin_balance_slsh');
+        if (walkinBalanceSlsh) walkinBalanceSlsh.innerText = '≈ ' + formatSlsh(balance);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        addServiceItem();
+        calculateTotal();
+        updateOrderTypeUI();
+    });
+
+    function hasExternalRxValues() {
+        return Array.from(document.querySelectorAll('.rx-field')).some(input => input.value.trim() !== '');
+    }
+
+    function updateOrderTypeUI() {
+        const needsLenses = hasExternalRxValues();
+        const frameLabel = document.getElementById('frame_label');
+        const frameHint = document.getElementById('frame_hint');
+        const readyTimeLabel = document.getElementById('ready_time_label');
+        const readyTimeInput = document.getElementById('id_ready_time');
+        const rxNotice = document.getElementById('rx_order_notice');
+
+        if (needsLenses) {
+            if (frameLabel) frameLabel.innerHTML = '💬 Frame + Lens Order (Nooca Muraayada)';
+            if (frameHint) frameHint.textContent = 'Enter frame name and lens type (e.g., Anti-Blue Cut, Progressive).';
+            if (readyTimeLabel) readyTimeLabel.innerHTML = '💿 Lens Ready Date/Time';
+            if (readyTimeInput) readyTimeInput.placeholder = 'e.g., Tomorrow 4:00 PM';
+            if (rxNotice) {
+                rxNotice.className = 'bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl p-3 text-xs text-purple-800 dark:text-purple-300';
+                rxNotice.innerHTML = '<strong>Lens order:</strong> External Rx entered — lenses will be fabricated for this customer.';
+            }
+        } else {
+            if (frameLabel) frameLabel.innerHTML = '🛍️ Frame / Product Name';
+            if (frameHint) frameHint.textContent = 'Enter the frame or product the customer is purchasing.';
+            if (readyTimeLabel) readyTimeLabel.innerHTML = '📦 Pickup / Ready Date (Optional)';
+            if (readyTimeInput) readyTimeInput.placeholder = 'e.g., Today / Tomorrow 4:00 PM';
+            if (rxNotice) {
+                rxNotice.className = 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3 text-xs text-emerald-800 dark:text-emerald-300';
+                rxNotice.innerHTML = '<strong>Frame / Services only:</strong> Leave this section empty if the customer is only buying a frame or services (no lens fabrication needed).';
+            }
+        }
+    }
+</script>
+{% endblock %}

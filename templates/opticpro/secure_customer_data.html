@@ -1,0 +1,166 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Secure Customer Data & Privacy Lock{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2 z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 rounded-full text-indigo-300 text-xs font-bold uppercase tracking-wider">
+                🔒 Privacy & Data Security Lock
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black">Secure Customer Data</h1>
+            <p class="text-sm text-slate-300 max-w-xl">
+                Step-by-step patient privacy registration: Search patient phone → Verify patient identity → Register email → Send & confirm 6-digit OTP code.
+            </p>
+        </div>
+        <div class="shrink-0 text-center z-10">
+            <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-3xl mx-auto border border-white/20 shadow-inner">
+                🛡️
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 1: Search Patient Phone -->
+    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 dark:border-slate-700 space-y-6">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+                <span>Search Patient Phone Number</span>
+            </h2>
+            {% if phone_query and patients %}
+                <span class="px-3 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 text-xs font-bold rounded-full">
+                    ✓ Patient Verified
+                </span>
+            {% endif %}
+        </div>
+
+        <form method="get" action="{% url 'secure_customer_data' %}" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" name="phone" value="{{ phone_query }}" placeholder="Enter patient phone (e.g. 0633333082 or 333082)" required
+                class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+            <button type="submit"
+                class="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm rounded-2xl shadow-lg transition-all transform active:scale-95 whitespace-nowrap">
+                🔍 Find Patient
+            </button>
+        </form>
+
+        {% if phone_query and not patients %}
+            <div class="p-4 bg-rose-50 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300 text-xs font-bold rounded-2xl border border-rose-200 dark:border-rose-800 text-center">
+                ❌ No patient records found for phone number "{{ phone_query }}". Please check the number and search again.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- STEP 2: Confirmed Patient Details & Enter Email -->
+    {% if phone_query and patients %}
+        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 dark:border-slate-700 space-y-6">
+            <h2 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+                <span>Confirm Patient Identity & Register Email</span>
+            </h2>
+
+            <!-- Patient Details Card -->
+            <div class="p-5 bg-indigo-50/60 dark:bg-slate-900/60 rounded-2xl border border-indigo-100 dark:border-slate-700 space-y-3">
+                <span class="text-xs font-bold uppercase text-indigo-700 dark:text-indigo-400 block tracking-wider">Identified Patient Record:</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    <div>
+                        <span class="text-slate-400 block text-[10px] uppercase">Full Name</span>
+                        <span class="text-base font-black text-slate-900 dark:text-white">{{ patients.0.fullname }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px] uppercase">Phone Number</span>
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">📞 {{ patients.0.phone }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block text-[10px] uppercase">Current Protection Status</span>
+                        {% if patients.0.email %}
+                            <span class="inline-block px-2.5 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 font-bold rounded-lg text-[11px]">
+                                🔒 Locked ({{ patients.0.email }})
+                            </span>
+                        {% else %}
+                            <span class="inline-block px-2.5 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 font-bold rounded-lg text-[11px]">
+                                ⚠️ Public Unlocked
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Registration Form -->
+            {% if not otp_sent %}
+                <form method="post" action="{% url 'secure_customer_data' %}" class="space-y-4 pt-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="phone" value="{{ phone_query }}">
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
+                            Register Customer Email Address *
+                        </label>
+                        <input type="email" name="email" value="{{ email_input|default:patients.0.email|default:'' }}" placeholder="customer@example.com" required
+                            class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner">
+                        <p class="text-xs text-slate-500 mt-1">This email will receive 6-digit OTP codes whenever the patient accesses their prescriptions online.</p>
+                    </div>
+
+                    {% if otp_error %}
+                        <div class="p-3 bg-rose-50 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300 text-xs font-bold rounded-xl border border-rose-200">
+                            ⚠️ {{ otp_error }}
+                        </div>
+                    {% endif %}
+
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" name="send_verification" value="1"
+                            class="px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-black text-sm rounded-2xl shadow-lg transition-all transform active:scale-95 flex items-center gap-2">
+                            <span>📧 Send 6-Digit Email Verification Code</span>
+                        </button>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- STEP 3: Confirm 6-Digit OTP Code -->
+    {% if otp_sent %}
+        <div class="bg-amber-50 dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl border border-amber-200 dark:border-amber-700/60 max-w-lg mx-auto space-y-5">
+            <div class="flex items-center space-x-3 text-amber-800 dark:text-amber-300">
+                <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/50 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0">
+                    📩
+                </div>
+                <div>
+                    <h3 class="font-black text-base">Step 3: Enter 6-Digit Code</h3>
+                    <p class="text-xs text-amber-700 dark:text-amber-400">
+                        Verification code sent to: <span class="font-bold text-slate-900 dark:text-white">{{ target_email }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'secure_customer_data' %}" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="phone" value="{{ phone_query }}">
+                <input type="hidden" name="email" value="{{ target_email }}">
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
+                        Enter 6-Digit Code
+                    </label>
+                    <input type="text" name="otp_code" maxlength="6" placeholder="123456" required autofocus
+                        class="w-full text-center tracking-widest text-2xl font-black py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+
+                {% if otp_error %}
+                    <div class="p-3 bg-rose-100 dark:bg-rose-900/30 text-rose-800 dark:text-rose-300 text-xs font-bold rounded-xl border border-rose-200">
+                        ⚠️ {{ otp_error }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" name="verify_code" value="1"
+                    class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm rounded-2xl shadow-md transition-all">
+                    ✓ Confirm Code & Lock Privacy Protection
+                </button>
+            </form>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

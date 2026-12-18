@@ -1,0 +1,120 @@
+{% extends 'opticpro/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page header -->
+    <div class="mb-8 flex items-center">
+        <a href="{% url 'developer_dashboard' %}" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white mr-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+        </a>
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">System Configuration</h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">Configure your optical system settings</p>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transition-colors duration-300">
+        <form method="post" enctype="multipart/form-data" class="p-6 space-y-6">
+            {% csrf_token %}
+            
+            <!-- Brand Information -->
+            <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Brand Information</h3>
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label for="brand_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Brand Name</label>
+                        <input type="text" id="brand_name" name="brand_name" value="{{ config.brand_name|default:'Dr. Bile Optical' }}" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    </div>
+                    
+                    <div>
+                        <label for="brand_logo" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Brand Logo</label>
+                        <input type="file" id="brand_logo" name="brand_logo" accept="image/*" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                        {% if config.brand_logo %}
+                            <div class="mt-2">
+                                <img src="{{ config.brand_logo.url }}" alt="Current Logo" class="w-20 h-20 object-cover rounded-lg">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Current logo</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Contact Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="location" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Location</label>
+                        <input type="text" id="location" name="location" value="{{ config.location|default:'' }}" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    </div>
+                    
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Phone</label>
+                        <input type="text" id="phone" name="phone" value="{{ config.phone|default:'' }}" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <label for="address" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Address</label>
+                        <textarea id="address" name="address" rows="3" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">{{ config.address|default:'' }}</textarea>
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                        <input type="email" id="email" name="email" value="{{ config.email|default:'' }}" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Configuration -->
+            <div class="border-b border-gray-200 dark:border-gray-700 pb-6">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Email Configuration</h3>
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label for="gmail_sender" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Gmail Sender Address</label>
+                        <input type="email" id="gmail_sender" name="gmail_sender" value="{{ config.gmail_sender|default:'' }}" placeholder="your@gmail.com" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Gmail address to use for sending system emails</p>
+                    </div>
+
+                    <div>
+                        <label for="gmail_app_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Gmail App Password</label>
+                        <input type="password" id="gmail_app_password" name="gmail_app_password" value="{{ config.gmail_app_password|default:'' }}" placeholder="Enter app password" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Generate from Google Account > Security > 2-Step Verification > App Passwords</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Sound Configuration -->
+            <div>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Notification Sound</h3>
+                <div class="grid grid-cols-1 gap-6">
+                    <div>
+                        <label for="notification_sound" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Patient Call Notification Sound</label>
+                        <input type="file" id="notification_sound" name="notification_sound" accept="audio/*" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Sound played when doctor calls a patient (MP3, WAV, OGG supported)</p>
+                        {% if config.notification_sound %}
+                            <div class="mt-3 flex items-center gap-3">
+                                <audio controls class="w-64 h-10">
+                                    <source src="{{ config.notification_sound.url }}" type="audio/mpeg">
+                                    Your browser does not support audio playback.
+                                </audio>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">Current sound</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-4 pt-6">
+                <a href="{% url 'developer_dashboard' %}" class="px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                    Save Configuration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

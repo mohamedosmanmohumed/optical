@@ -1,0 +1,486 @@
+{% extends 'opticpro/base.html' %}
+
+{% block title %}Optical Receipt V. #{{ receipt.receipt_number }} - {{ patient.fullname }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Top Action Bar (screen only) -->
+    <div class="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div>
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+                        Optical Receipt V. #{{ receipt.receipt_number }}
+                    </h1>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Fill order details, payment deposit, and print official customer receipt voucher.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'doctor_responses' %}" class="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs hover:bg-gray-200 transition-all flex items-center gap-2">
+                ← Back to Doctor Responses
+            </a>
+            <button onclick="printReceipt()" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-lg shadow-purple-500/20 transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                </svg>
+                <span>Print A5 Receipt V.</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Workspace (Form on Left, Preview on Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- Cashier Input Form (screen only) -->
+        <div class="print:hidden lg:col-span-5 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700">
+                <h2 class="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+                    <span>✏️ Complete Receipt Fields</span>
+                </h2>
+                <span class="text-xs text-purple-600 dark:text-purple-400 font-bold">Auto-filled & Editable</span>
+            </div>
+
+            <form method="POST" action="{% url 'optical_receipt' patient.id %}" class="space-y-4">
+                {% csrf_token %}
+
+                <!-- Auto Filled Patient Brief -->
+                <div class="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-xl border border-purple-100 dark:border-purple-800/40 text-xs space-y-1">
+                    <div class="font-black text-purple-900 dark:text-purple-200">Patient: {{ patient.fullname }}</div>
+                    <div class="text-purple-700 dark:text-purple-300">Phone: {{ patient.phone|default:"N/A" }} | Ticket #: {{ patient.queue_number }}</div>
+                    <div class="text-purple-700 dark:text-purple-300">Branch: {% if patient.branch %}{{ patient.branch.name }}{% else %}Main Branch{% endif %}</div>
+                </div>
+
+                <!-- 1. Qimaha Shayga (Item Price) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        👁️ Item Price (Qimaha Shayga)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-gray-400 font-bold">$</span>
+                        <input type="number" step="0.01" id="id_item_price" name="item_price" value="{{ receipt.item_price }}"
+                            placeholder="0.00" oninput="calculateTotal()"
+                            class="w-full pl-8 pr-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-black text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+                    <p id="form_item_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">≈ 0.00 SLSH</p>
+                </div>
+
+                <!-- Service Items Section -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+                            📋 Service Items (Record Only)
+                        </label>
+                        <button type="button" onclick="addServiceItem()" class="px-3 py-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs font-bold rounded-lg hover:bg-purple-200 transition-colors">
+                            + Add Service
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-gray-400">Record services provided (for documentation only - doesn't affect total price).</p>
+                    
+                    <div id="service_items_container" class="space-y-2">
+                        {% for item in receipt.items.all %}
+                        <div class="grid grid-cols-12 gap-2 items-center service-item" id="service_item_{{ forloop.counter }}">
+                            <div class="col-span-7">
+                                <input type="text" name="service_name_{{ forloop.counter }}" value="{{ item.service_name }}" placeholder="Service name"
+                                    class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                            </div>
+                            <div class="col-span-4 relative">
+                                <span class="absolute left-3 top-2 text-gray-400 font-bold text-sm">$</span>
+                                <input type="number" step="0.01" name="service_price_{{ forloop.counter }}" value="{{ item.price }}" placeholder="0.00" oninput="calculateTotal()"
+                                    class="w-full pl-7 pr-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-black text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                            </div>
+                            <div class="col-span-1">
+                                <button type="button" onclick="removeServiceItem('{{ forloop.counter }}')" class="w-full py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-200 transition-colors">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 2. Total Price (Auto-calculated: Item Price + Services) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        � Total Price (Item + Services)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-gray-400 font-bold">$</span>
+                        <input type="number" step="0.01" id="id_total_price" name="total_price" value="{{ receipt.total_price }}"
+                            placeholder="0.00" readonly
+                            class="w-full pl-8 pr-4 py-2 bg-gray-100 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-black text-purple-600 dark:text-purple-400 cursor-not-allowed outline-none">
+                    </div>
+                    <p id="form_total_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">≈ 0.00 SLSH</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">1 USD = {{ display_exchange_rate|floatformat:2 }} SLSH
+                        {% if exchange_rate_locked %}(locked on this receipt){% else %}(locked when this receipt is saved){% endif %}</p>
+                </div>
+
+                <!-- 2. Inta uBixiyay (Amount Paid / Deposit) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        👓 Inta uBixiyay (Amount Paid / Deposit)
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-2.5 text-gray-400 font-bold">$</span>
+                        <input type="number" step="0.01" id="id_amount_paid" name="amount_paid" value="{{ receipt.amount_paid }}"
+                            placeholder="0.00" oninput="calculateTotal()"
+                            class="w-full pl-8 pr-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-black text-emerald-600 dark:text-emerald-400 focus:ring-2 focus:ring-purple-500 outline-none">
+                    </div>
+                    <p id="form_paid_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">≈ 0.00 SLSH</p>
+                </div>
+
+                <!-- 3. Baaqiga Hadhay (Calculated Balance) -->
+                <div class="bg-gray-50 dark:bg-gray-900/50 p-3 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wider">Baaqiga Hadhay (Balance Due):</span>
+                    <div class="text-right">
+                        <span id="id_balance_due_display" class="text-base font-black text-rose-600 dark:text-rose-400">
+                            ${{ receipt.balance_due|floatformat:2 }}
+                        </span>
+                        <p id="form_balance_slsh" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">≈ 0.00 SLSH</p>
+                    </div>
+                </div>
+
+                <!-- 4. Wakhtiga Muraayadu Diyaar Noqonayso (Delivery / Ready Time) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        💿 Wakhtiga Muraayadu Diyaar Noqonayso (Ready Date/Time)
+                    </label>
+                    <input type="text" id="id_ready_time" name="ready_time" value="{{ receipt.ready_time }}"
+                        placeholder="e.g., Tomorrow at 4:00 PM / 19/08/2026"
+                        oninput="updateLiveReceiptPreview()"
+                        class="w-full px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <!-- 5. Nooca Muraayada Loo samaynayo (Frame Name / Specification - Manual Entry) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        💬 Nooca Muraayada Loo samaynayo (Frame Name / Specification)
+                    </label>
+                    <input type="text" id="id_lens_type_summary" name="lens_type_summary" value="{{ receipt.lens_type_summary }}"
+                        placeholder="Type frame name e.g. Ray-Ban Black, Titanium Frame, Aviator Gold..."
+                        oninput="updateLiveReceiptPreview()"
+                        class="w-full px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                    <p class="text-[11px] text-gray-400 mt-1">Manual entry for frame name/model requested by patient.</p>
+                </div>
+
+                <!-- 6. Numberka Macmilka (Customer / Receipt Serial #) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        📇 Numberka Macmilka (Customer Ticket / ID)
+                    </label>
+                    <input type="text" id="id_customer_number" name="customer_number" value="{{ receipt.customer_number }}"
+                        oninput="updateLiveReceiptPreview()"
+                        class="w-full px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <!-- 7. Magaca Qofka iibiyay (Salesperson Name) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-1">
+                        ✏️ Magaca Qofka iibiyay (Salesperson Name)
+                    </label>
+                    <input type="text" id="id_salesperson_name" name="salesperson_name" value="{{ receipt.salesperson_name }}"
+                        oninput="updateLiveReceiptPreview()"
+                        class="w-full px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+
+                <!-- Form Action Buttons -->
+                <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="submit" class="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5">
+                        <span>💾 Save & Print A5</span>
+                    </button>
+                    <button type="button" onclick="clearReceiptForm()" class="w-full py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 font-bold rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                        <span>🧹 Clear Form</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Live A5 Preview (Right 7 Cols) -->
+        <div id="receipt-print-zone" class="lg:col-span-7 space-y-3">
+            <div class="print:hidden flex items-center justify-between px-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Live A5 Preview</span>
+                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">148 × 210 mm — 2 Copies</span>
+            </div>
+
+            <!-- A5 proportion preview box -->
+            <div class="a5-preview-wrapper bg-gray-200 dark:bg-gray-900 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-gray-700 flex justify-center items-start overflow-auto">
+                <div class="a5-preview-scale">
+                    {% include 'opticpro/optical_receipt_card_partial.html' %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="receipt-page-config" class="hidden"
+    data-service-item-count="{{ receipt.items.count }}"
+    data-queue-number="{{ patient.queue_number|default:'' }}"
+    data-exchange-rate="{{ display_exchange_rate|default:1 }}"
+    data-auto-print="{% if request.GET.saved %}1{% else %}0{% endif %}">
+</div>
+
+<script>
+const receiptPageConfig = document.getElementById('receipt-page-config').dataset;
+const defaultQueueNumber = receiptPageConfig.queueNumber || '—';
+const receiptExchangeRate = parseFloat(receiptPageConfig.exchangeRate) || 1;
+
+function formatSlsh(amountUsd) {
+    const slsh = (parseFloat(amountUsd) || 0) * receiptExchangeRate;
+    return slsh.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SLSH';
+}
+
+const RECEIPT_PRINT_COPIES = 2;
+// A5 sheet size used for each printed copy (mm). Height is 1mm short of 210 to avoid a blank extra page.
+const RECEIPT_SHEET = { width: 148, height: 209, padV: 5, padH: 6 };
+
+function buildReceiptPrintCopies() {
+    document.getElementById('receipt-print-copies')?.remove();
+    const source = document.getElementById('printable-receipt');
+    if (!source) return;
+    const container = document.createElement('div');
+    container.id = 'receipt-print-copies';
+    container.style.cssText = 'position:absolute;left:-10000px;top:0;';
+    document.body.appendChild(container);
+
+    const mmToPx = mm => mm * 96 / 25.4;
+    for (let i = 0; i < RECEIPT_PRINT_COPIES; i++) {
+        const copy = source.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        copy.classList.add('receipt-print-copy');
+        container.appendChild(copy);
+
+        // Measure natural height at A5 width; shrink only if the content would overflow one sheet.
+        copy.style.width = RECEIPT_SHEET.width + 'mm';
+        copy.style.padding = `${RECEIPT_SHEET.padV}mm ${RECEIPT_SHEET.padH}mm`;
+        const scale = Math.min(1, mmToPx(RECEIPT_SHEET.height) / copy.offsetHeight);
+
+        copy.style.zoom = scale;
+        copy.style.width = (RECEIPT_SHEET.width / scale) + 'mm';
+        copy.style.height = (RECEIPT_SHEET.height / scale) + 'mm';
+        copy.style.padding = `${RECEIPT_SHEET.padV / scale}mm ${RECEIPT_SHEET.padH / scale}mm`;
+    }
+    container.style.cssText = '';
+}
+
+function printReceipt() {
+    document.documentElement.classList.add('printing-receipt');
+    document.body.classList.add('printing-receipt');
+    window.print();
+}
+
+window.addEventListener('beforeprint', buildReceiptPrintCopies);
+
+window.addEventListener('afterprint', () => {
+    document.documentElement.classList.remove('printing-receipt');
+    document.body.classList.remove('printing-receipt');
+    document.getElementById('receipt-print-copies')?.remove();
+});
+
+function updateLiveReceiptPreview() {
+    // 1. Ready Time
+    const readyVal = document.getElementById('id_ready_time')?.value.trim();
+    const prevReady = document.getElementById('preview_ready_time');
+    if (prevReady) prevReady.innerText = readyVal ? readyVal : "—";
+
+    // 2. Frame Name / Lens Type
+    const frameVal = document.getElementById('id_lens_type_summary')?.value.trim();
+    const prevFrame = document.getElementById('preview_lens_type_summary');
+    if (prevFrame) prevFrame.innerText = frameVal ? frameVal : "—";
+
+    // 3. Customer Number
+    const custVal = document.getElementById('id_customer_number')?.value.trim();
+    const prevCust = document.getElementById('preview_customer_number');
+    if (prevCust) prevCust.innerText = custVal ? custVal : defaultQueueNumber;
+
+    // 4. Salesperson Name
+    const salesVal = document.getElementById('id_salesperson_name')?.value.trim();
+    const prevSales = document.getElementById('preview_salesperson_name');
+    if (prevSales) prevSales.innerText = salesVal ? salesVal : "—";
+}
+
+function clearReceiptForm() {
+    if (document.getElementById('id_item_price')) document.getElementById('id_item_price').value = '0.00';
+    if (document.getElementById('id_total_price')) document.getElementById('id_total_price').value = '0.00';
+    if (document.getElementById('id_amount_paid')) document.getElementById('id_amount_paid').value = '0.00';
+    if (document.getElementById('id_ready_time')) document.getElementById('id_ready_time').value = '';
+    if (document.getElementById('id_lens_type_summary')) document.getElementById('id_lens_type_summary').value = '';
+    calculateTotal();
+    updateLiveReceiptPreview();
+}
+
+let serviceItemCount = parseInt(receiptPageConfig.serviceItemCount || '0', 10);
+
+function addServiceItem() {
+    serviceItemCount++;
+    const container = document.getElementById('service_items_container');
+    const serviceItemDiv = document.createElement('div');
+    serviceItemDiv.className = 'grid grid-cols-12 gap-2 items-center service-item';
+    serviceItemDiv.id = `service_item_${serviceItemCount}`;
+    serviceItemDiv.innerHTML = `
+        <div class="col-span-7">
+            <input type="text" name="service_name_${serviceItemCount}" placeholder="Service name (e.g., Eye Exam, Frame)" 
+                class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+        </div>
+        <div class="col-span-4 relative">
+            <span class="absolute left-3 top-2 text-gray-400 font-bold text-sm">$</span>
+            <input type="number" step="0.01" name="service_price_${serviceItemCount}" placeholder="0.00" oninput="calculateTotal()"
+                class="w-full pl-7 pr-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-black text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none">
+        </div>
+        <div class="col-span-1">
+            <button type="button" onclick="removeServiceItem(${serviceItemCount})" class="w-full py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-200 transition-colors">
+                ✕
+            </button>
+        </div>
+    `;
+    container.appendChild(serviceItemDiv);
+}
+
+function removeServiceItem(id) {
+    const item = document.getElementById(`service_item_${id}`);
+    if (item) {
+        item.remove();
+        calculateTotal();
+    }
+}
+
+function calculateTotal() {
+    const itemPrice = parseFloat(document.getElementById('id_item_price')?.value) || 0;
+    
+    let serviceSum = 0;
+    const serviceInputs = document.querySelectorAll('input[name^="service_price_"]');
+    serviceInputs.forEach(input => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val) && val > 0) {
+            serviceSum += val;
+        }
+    });
+
+    const totalPrice = itemPrice + serviceSum;
+    const amountPaid = parseFloat(document.getElementById('id_amount_paid')?.value) || 0;
+    const balance = Math.max(0, totalPrice - amountPaid);
+
+    const totalPriceInput = document.getElementById('id_total_price');
+    if (totalPriceInput) totalPriceInput.value = totalPrice.toFixed(2);
+
+    const balanceDisplay = document.getElementById('id_balance_due_display');
+    if (balanceDisplay) balanceDisplay.innerText = '$' + balance.toFixed(2);
+
+    const prevItemPriceEle = document.getElementById('preview_item_price');
+    const prevPriceEle = document.getElementById('preview_total_price');
+    const prevPaidEle = document.getElementById('preview_amount_paid');
+    const prevBalanceEle = document.getElementById('preview_balance_due');
+
+    if (prevItemPriceEle) prevItemPriceEle.innerText = '$' + itemPrice.toFixed(2);
+    if (prevPriceEle) prevPriceEle.innerText = '$' + totalPrice.toFixed(2);
+    if (prevPaidEle) prevPaidEle.innerText = '$' + amountPaid.toFixed(2);
+    if (prevBalanceEle) prevBalanceEle.innerText = '$' + balance.toFixed(2);
+
+    const formItemSlsh = document.getElementById('form_item_slsh');
+    const formTotalSlsh = document.getElementById('form_total_slsh');
+    const formPaidSlsh = document.getElementById('form_paid_slsh');
+    const formBalanceSlsh = document.getElementById('form_balance_slsh');
+    if (formItemSlsh) formItemSlsh.innerText = '≈ ' + formatSlsh(itemPrice);
+    if (formTotalSlsh) formTotalSlsh.innerText = '≈ ' + formatSlsh(totalPrice);
+    if (formPaidSlsh) formPaidSlsh.innerText = '≈ ' + formatSlsh(amountPaid);
+    if (formBalanceSlsh) formBalanceSlsh.innerText = '≈ ' + formatSlsh(balance);
+
+    const prevTotalSlsh = document.getElementById('preview_total_slsh');
+    const prevPaidSlsh = document.getElementById('preview_paid_slsh');
+    const prevBalanceSlsh = document.getElementById('preview_balance_slsh');
+    if (prevTotalSlsh) prevTotalSlsh.innerText = formatSlsh(totalPrice);
+    if (prevPaidSlsh) prevPaidSlsh.innerText = formatSlsh(amountPaid);
+    if (prevBalanceSlsh) prevBalanceSlsh.innerText = formatSlsh(balance);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    calculateTotal();
+});
+
+if (receiptPageConfig.autoPrint === '1') {
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => printReceipt(), 450);
+    });
+}
+</script>
+
+<!-- A5 print styles (2 copies) -->
+<style>
+/* Print copies use the same line height as the preview (also needed while measuring them) */
+.receipt-print-copy {
+    line-height: 1.3;
+    box-sizing: border-box;
+}
+
+/* Screen preview */
+.a5-preview-scale .optical-receipt-card {
+    width: 148mm;
+    max-width: 100%;
+    height: auto;
+    padding: 5mm;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    line-height: 1.3;
+}
+
+/* ── PRINT: exactly 2 A5 sheets (identical copies built by buildReceiptPrintCopies) ── */
+@media print {
+    @page {
+        size: A5 portrait;
+        margin: 0;
+    }
+
+    html, body {
+        width: 148mm !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Only the generated copies are part of the print layout */
+    body > *:not(#receipt-print-copies) { display: none !important; }
+
+    #receipt-print-copies { display: block !important; }
+
+    /* Width, height, padding and zoom are set inline by buildReceiptPrintCopies() */
+    .receipt-print-copy {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        max-width: none !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: page !important;
+        page-break-after: always !important;
+    }
+
+    /* Sections are spread evenly down the sheet, so their own bottom margins are not needed */
+    .receipt-print-copy > * { margin-bottom: 0 !important; }
+
+    .receipt-print-copy:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+    }
+}
+</style>
+{% endblock %}

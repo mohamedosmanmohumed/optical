@@ -1,0 +1,575 @@
+{% extends 'opticpro/base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Page header -->
+    <div
+        class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-r from-slate-900 to-indigo-950 p-6 rounded-3xl text-white shadow-xl">
+        <div>
+            <div
+                class="inline-flex items-center px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 rounded-full text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-2">
+                Executive Owner Dashboard
+            </div>
+            <h1 class="text-3xl font-extrabold text-white">System Analytics & Decision Control</h1>
+            <p class="mt-1 text-slate-300 text-sm">
+                Critical business performance metrics, multi-branch revenue analytics, and annual patient retention
+                reminders.
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{% url 'branch_management' %}"
+                class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold transition-all flex items-center gap-2">
+                🏢 Manage Branches
+            </a>
+            <a href="{% url 'user_management' %}"
+                class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-indigo-600/30 flex items-center gap-2">
+                👥 Manage Users
+            </a>
+            <a href="/branch-admin/income-statement/"
+                class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-emerald-600/30 flex items-center gap-2">
+                📊 Financial Reports
+            </a>
+        </div>
+    </div>
+
+    <!-- Executive Decision Making Key Financial Indicators -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Total Revenue Collected -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Total
+                        Revenue Collected</p>
+                    <h3 class="text-3xl font-black text-gray-900 dark:text-white mt-1">${{ total_collected|floatformat:2 }}</h3>
+                    <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 mt-1">Expected: ${{ total_expected|floatformat:2 }}</p>
+                </div>
+                <div
+                    class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center font-bold">
+                    💵
+                </div>
+            </div>
+        </div>
+
+        <!-- System Net Profit -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">System
+                        Net Profit</p>
+                    <h3
+                        class="text-3xl font-black {% if net_profit >= 0 %}text-indigo-600 dark:text-indigo-400{% else %}text-rose-600{% endif %} mt-1">
+                        ${{ net_profit|floatformat:2 }}
+                    </h3>
+                    <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 mt-1">Expenses: ${{ total_expenses|floatformat:2 }}</p>
+                </div>
+                <div
+                    class="w-12 h-12 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center font-bold">
+                    📈
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Outstanding Balances -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Uncollected
+                        Balance Due</p>
+                    <h3 class="text-3xl font-black text-rose-600 dark:text-rose-400 mt-1">${{ total_unpaid|floatformat:2 }}</h3>
+                    <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 mt-1">Collection Rate: {{ collection_rate }}%</p>
+                </div>
+                <div
+                    class="w-12 h-12 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center font-bold">
+                    ⚠️
+                </div>
+            </div>
+        </div>
+
+        <!-- 1-Year Prescription Renewal Reminders -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-amber-200 dark:border-amber-900/50 bg-amber-50/20 dark:bg-amber-900/10 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">1-Year Rx
+                        Reminders</p>
+                    <h3 class="text-3xl font-black text-amber-700 dark:text-amber-300 mt-1">{{ total_annual_reminders_count }}</h3>
+                    <p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 mt-1">Patients due for annual
+                        re-check</p>
+                </div>
+                <div
+                    class="w-12 h-12 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 rounded-2xl flex items-center justify-center font-bold">
+                    🔔
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1-Year Prescription Renewal Retention Table Section -->
+    <div
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/60 p-6 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+                <h2 class="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
+                    <span>🔔 Patients Due for 1-Year Prescription Re-Examination</span>
+                    <span
+                        class="px-2.5 py-0.5 bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-black rounded-full">{{ total_annual_reminders_count }}</span>
+                </h2>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    Patients whose optical prescriptions were recorded over 365 days ago. Contact them for their routine
+                    annual eye checkup.
+                </p>
+            </div>
+            <a href="/branch-admin/prescriptions/"
+                class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">View All Prescriptions
+                →</a>
+        </div>
+
+        {% if annual_reminder_patients %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr
+                        class="border-b border-gray-200 dark:border-gray-700 text-[11px] font-black uppercase text-gray-500 dark:text-gray-400 bg-gray-50/80 dark:bg-gray-900/50">
+                        <th class="py-3 px-4">Patient Name</th>
+                        <th class="py-3 px-4">Phone Number</th>
+                        <th class="py-3 px-4">Branch</th>
+                        <th class="py-3 px-4">Rx Date</th>
+                        <th class="py-3 px-4">Elasped Time</th>
+                        <th class="py-3 px-4 text-right">Retention Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-xs font-semibold">
+                    {% for patient in annual_reminder_patients %}
+                    <tr class="hover:bg-amber-50/40 dark:hover:bg-amber-900/20 transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
+                            {{ patient.fullname }}
+                            {% if patient.is_walkin %}
+                                <span class="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded ml-1">Walk-in</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-4 text-gray-600 dark:text-gray-300">
+                            📞 {{ patient.phone|default:"No Phone" }}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span
+                                class="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded font-bold">
+                                📍 {{ patient.branch.name|default:"Main Branch" }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-gray-600 dark:text-gray-300">
+                            {{ patient.date|date:"M d, Y" }}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span
+                                class="px-2.5 py-1 bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-bold rounded-lg text-[11px]">
+                                ⏰ 1+ Year Ago
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right space-x-2">
+                            {% if patient.phone %}
+                            <a href="https://wa.me/{{ patient.phone|cut:' ' }}?text=Hi%20{{ patient.fullname|urlencode }}%2C%20it%20has%20been%201%20year%20since%20your%20last%20prescription%20at%20our%20clinic.%20We%20kindly%20remind%20you%20to%20visit%20us%20to%20re-examine%20and%20check%20your%20eye%20condition."
+                                target="_blank"
+                                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition-colors inline-flex items-center gap-1">
+                                💬 WhatsApp Reminder
+                            </a>
+                            {% else %}
+                            <span class="text-xs text-gray-400 font-normal">No Phone</span>
+                            {% endif %}
+                            <a href="{% url 'view_staff_prescription' patient.id %}" target="_blank"
+                                class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg text-xs transition-colors inline-flex items-center gap-1">
+                                📄 View Past Rx
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center bg-gray-50 dark:bg-gray-900/40 rounded-xl text-gray-500 dark:text-gray-400 text-xs">
+            ✨ No patients currently reach the 1-year annual prescription renewal threshold.
+        </div>
+        {% endif %}
+        <!-- Hidden data elements for JavaScript -->
+        <div id="maleCount" style="display: none;">{{ male_count|default:0 }}</div>
+        <div id="femaleCount" style="display: none;">{{ female_count|default:0 }}</div>
+        <div id="totalPatients" style="display: none;">{{ total_patients_count|default:0 }}</div>
+        <div id="childrenCount" style="display: none;">{{ children_count|default:0 }}</div>
+        <div id="teenCount" style="display: none;">{{ teen_count|default:0 }}</div>
+        <div id="adultCount" style="display: none;">{{ adult_count|default:0 }}</div>
+        <div id="seniorCount" style="display: none;">{{ senior_count|default:0 }}</div>
+        <div id="unknownAgeCount" style="display: none;">{{ unknown_age_count|default:0 }}</div>
+
+        <!-- Patient Demographics Analytics: Bar Chart & Pie Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left: Gender Comparison (Bar Chart) -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span>👥 Gender Comparison</span>
+                        </h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Bar chart comparing male vs female patients</p>
+                    </div>
+                    <span class="px-2.5 py-1 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs font-bold rounded-lg">
+                        Total: {{ total_patients_count }}
+                    </span>
+                </div>
+                <div class="relative h-64 w-full flex items-center justify-center pt-2">
+                    <canvas id="genderBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Right: Age Bracket Categorization (Pie Chart) -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span>📊 Age Bracket Distribution</span>
+                        </h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Pie chart categorizing patient age groups</p>
+                    </div>
+                </div>
+                <div class="relative h-64 w-full flex items-center justify-center pt-2">
+                    <canvas id="agePieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Function to get theme-based colors
+            function getThemeColors() {
+                const isDark = document.documentElement.classList.contains('dark');
+                return {
+                    textColor: isDark ? '#e2e8f0' : '#334155',
+                    gridColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+                    borderColor: isDark ? '#1e293b' : '#ffffff'
+                };
+            }
+
+            let genderChart, ageChart;
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const colors = getThemeColors();
+
+                // Get data from data attributes
+                const maleCount = parseInt(document.getElementById('maleCount').textContent) || 0;
+                const femaleCount = parseInt(document.getElementById('femaleCount').textContent) || 0;
+                const totalPatients = parseInt(document.getElementById('totalPatients').textContent) || 0;
+                const childrenCount = parseInt(document.getElementById('childrenCount').textContent) || 0;
+                const teenCount = parseInt(document.getElementById('teenCount').textContent) || 0;
+                const adultCount = parseInt(document.getElementById('adultCount').textContent) || 0;
+                const seniorCount = parseInt(document.getElementById('seniorCount').textContent) || 0;
+                const unknownAgeCount = parseInt(document.getElementById('unknownAgeCount').textContent) || 0;
+
+                // 1. Left Bar Chart: Gender Comparison
+                const genderCtx = document.getElementById('genderBarChart').getContext('2d');
+                genderChart = new Chart(genderCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Male', 'Female'],
+                        datasets: [{
+                            label: 'Patient Count',
+                            data: [maleCount, femaleCount],
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.85)', // Blue
+                                'rgba(236, 72, 153, 0.85)'   // Pink
+                            ],
+                            borderColor: [
+                                '#2563eb',
+                                '#db2777'
+                            ],
+                            borderWidth: 2,
+                            borderRadius: 10,
+                            barThickness: 45
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let count = context.raw;
+                                        let total = totalPatients;
+                                        let pct = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
+                                        return ` Count: ${count} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1, color: colors.textColor, font: { weight: 'bold' } },
+                                grid: { color: colors.gridColor }
+                            },
+                            x: {
+                                ticks: { color: colors.textColor, font: { weight: 'bold', size: 12 } },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+
+                // 2. Right Pie Chart: Age Bracket Categorization
+                const ageCtx = document.getElementById('agePieChart').getContext('2d');
+                ageChart = new Chart(ageCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: [
+                            'Children (0-12 yrs)',
+                            'Teen / Youth (13-19 yrs)',
+                            'Adults (20-59 yrs)',
+                            'Seniors (60+ yrs)',
+                            'Unknown Age'
+                        ],
+                        datasets: [{
+                            data: [
+                                childrenCount,
+                                teenCount,
+                                adultCount,
+                                seniorCount,
+                                unknownAgeCount
+                            ],
+                            backgroundColor: [
+                                '#f59e0b', // Amber/Yellow
+                                '#6366f1', // Indigo
+                                '#10b981', // Emerald
+                                '#a855f7', // Purple
+                                '#6b7280'  // Gray for Unknown Age
+                            ],
+                            borderWidth: 2,
+                            borderColor: colors.borderColor
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: colors.textColor,
+                                    font: { size: 11, weight: 'bold' },
+                                    padding: 14,
+                                    usePointStyle: true
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        let value = context.raw || 0;
+                                        return ` ${label}: ${value} patient(s)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Listen for theme changes
+                const observer = new MutationObserver(function(mutations) {
+                    mutations.forEach(function(mutation) {
+                        if (mutation.attributeName === 'class') {
+                            const newColors = getThemeColors();
+                            
+                            // Update gender chart colors
+                            if (genderChart) {
+                                genderChart.options.scales.y.ticks.color = newColors.textColor;
+                                genderChart.options.scales.y.grid.color = newColors.gridColor;
+                                genderChart.options.scales.x.ticks.color = newColors.textColor;
+                                genderChart.update();
+                            }
+                            
+                            // Update age chart colors
+                            if (ageChart) {
+                                ageChart.data.datasets[0].borderColor = newColors.borderColor;
+                                ageChart.options.plugins.legend.labels.color = newColors.textColor;
+                                ageChart.update();
+                            }
+                        }
+                    });
+                });
+
+                observer.observe(document.documentElement, { attributes: true });
+            });
+        </script>
+
+        <!-- Branch Financial Breakdown Comparison Section -->
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/60 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-black text-gray-900 dark:text-white">🏢 Branch Financial & Operational
+                        Breakdown</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Compare total revenue, operational
+                        expenses, net profits, and uncollected debt across branches.</p>
+                </div>
+                <a href="{% url 'branch_management' %}"
+                    class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Manage Branches →</a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr
+                            class="border-b border-gray-200 dark:border-gray-700 text-[11px] font-black uppercase text-gray-500 dark:text-gray-400 bg-gray-50/80 dark:bg-gray-900/50">
+                            <th class="py-3.5 px-4">Branch Name</th>
+                            <th class="py-3.5 px-4">Total Patients</th>
+                            <th class="py-3.5 px-4">Collected Revenue</th>
+                            <th class="py-3.5 px-4">Operating Expenses</th>
+                            <th class="py-3.5 px-4">Net Profit</th>
+                            <th class="py-3.5 px-4 text-right">Outstanding Unpaid</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-xs font-bold">
+                        {% for item in branch_performance %}
+                        <tr class="hover:bg-gray-50/60 dark:hover:bg-gray-700/50 transition-colors">
+                            <td class="py-3.5 px-4 font-black text-gray-900 dark:text-white">
+                                {{ item.branch.name }}
+                            </td>
+                            <td class="py-3.5 px-4 text-gray-700 dark:text-gray-300">
+                                {{ item.patient_count }} Patients
+                            </td>
+                            <td class="py-3.5 px-4 text-emerald-600 dark:text-emerald-400">
+                                ${{ item.revenue|floatformat:2 }}
+                            </td>
+                            <td class="py-3.5 px-4 text-rose-600 dark:text-rose-400">
+                                ${{ item.expenses|floatformat:2 }}
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span
+                                    class="px-2.5 py-1 rounded-md text-xs font-black {% if item.net_profit >= 0 %}bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                    ${{ item.net_profit|floatformat:2 }}
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-right text-rose-600 dark:text-rose-400 font-black">
+                                ${{ item.unpaid_balance|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- System Quick Actions & Staff Overview Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Quick Actions Card -->
+            <div
+                class="lg:col-span-1 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 space-y-3">
+                <h2
+                    class="text-base font-black text-gray-900 dark:text-white pb-2 border-b border-gray-100 dark:border-gray-700">
+                    Quick Administrative Actions</h2>
+
+                <a href="{% url 'branch_management' %}"
+                    class="flex items-center p-3 bg-gray-50 dark:bg-gray-700/60 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                    <div
+                        class="w-9 h-9 bg-green-100 dark:bg-green-900/50 rounded-lg flex items-center justify-center mr-3 font-bold text-green-600">
+                        🏢</div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white text-xs">Branch Management</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">View, add & edit optical branches</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'user_management' %}"
+                    class="flex items-center p-3 bg-gray-50 dark:bg-gray-700/60 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                    <div
+                        class="w-9 h-9 bg-blue-100 dark:bg-blue-900/50 rounded-lg flex items-center justify-center mr-3 font-bold text-blue-600">
+                        👥</div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white text-xs">User Management</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">Manage all staff, doctors & cashiers</p>
+                    </div>
+                </a>
+
+                <a href="/branch-admin/income-statement/"
+                    class="flex items-center p-3 bg-gray-50 dark:bg-gray-700/60 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                    <div
+                        class="w-9 h-9 bg-teal-100 dark:bg-teal-900/50 rounded-lg flex items-center justify-center mr-3 font-bold text-teal-600">
+                        📊</div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white text-xs">Income Statement</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">View financial reports across all
+                            branches</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'exchange_rate_management' %}"
+                    class="flex items-center p-3 bg-gray-50 dark:bg-gray-700/60 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                    <div
+                        class="w-9 h-9 bg-purple-100 dark:bg-purple-900/50 rounded-lg flex items-center justify-center mr-3 font-bold text-purple-600">
+                        💱</div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white text-xs">Exchange Rate</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">Manage USD to SLSH rate</p>
+                    </div>
+                </a>
+
+                <a href="/branch-admin/optical-receipts/"
+                    class="flex items-center p-3 bg-gray-50 dark:bg-gray-700/60 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                    <div
+                        class="w-9 h-9 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg flex items-center justify-center mr-3 font-bold text-indigo-600">
+                        🧾</div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white text-xs">All Receipts</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">View receipts across all branches</p>
+                    </div>
+                </a>
+
+                <a href="/branch-admin/optical-receipts/"
+                    class="flex items-center p-3 bg-gray-50 dark:bg-gray-700/60 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                    <div
+                        class="w-9 h-9 bg-indigo-100 dark:bg-indigo-900/50 rounded-lg flex items-center justify-center mr-3 font-bold text-indigo-600">
+                        🧾</div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white text-xs">All Receipts</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">View receipts across all branches</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Branches & Staff Directory -->
+            <div
+                class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 flex flex-col justify-between">
+                <div>
+                    <div
+                        class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700 mb-4">
+                        <h2 class="text-base font-black text-gray-900 dark:text-white">Active Branches & Staff Summary
+                        </h2>
+                        <a href="{% url 'branch_management' %}"
+                            class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">View All
+                            &rarr;</a>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {% for b in branches %}
+                        <div
+                            class="p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700/60 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-black text-gray-900 dark:text-white text-sm">{{ b.name }}</h3>
+                                <span
+                                    class="px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 rounded text-[10px] font-bold">Active</span>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">📍 {{ b.location }} | 📞 {{ b.phone|default:"No phone" }}</p>
+                            <div
+                                class="pt-2 border-t border-gray-200 dark:border-gray-700 flex items-center justify-between text-xs font-bold">
+                                <span class="text-indigo-600 dark:text-indigo-400">Assigned Staff:</span>
+                                <span
+                                    class="px-2 py-0.5 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 rounded-full">{{ b.staff.count }} Members</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endblock %}
